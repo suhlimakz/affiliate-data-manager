@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict');
+const Batch=require('../src/batch.js');
+const Prospect=require('../src/prospect.js');
+const products=[{id:'1',name:'A'},{id:'2',name:'B'},{id:'3',name:'C'}];
+(async()=>{
+ const previous=[{id:'1',price:10}];
+ const merged=Prospect.mergeLimited(previous,[{id:'1',price:20},{id:'2'},{id:'3'}],2);
+ assert.deepEqual(merged,[{id:'1',price:20},{id:'2'}]);
+ assert.deepEqual(Prospect.mergeLimited(merged,[{id:'3'}],1),merged);
+ assert.throws(()=>Prospect.mergeLimited([],[],0));
+ let seen=[], states=[];
+ let job=await Batch.run(Batch.make([...products,products[0]],'a'),{persist:async j=>states.push(j),shouldStop:async()=>false,process:async p=>{seen.push(p.id);if(p.id==='2')throw new Error('link ausente');}});
+ assert.deepEqual(seen,['1','2','3']);
+ assert.deepEqual(Batch.counts(job),{total:3,success:2,failed:1,pending:0,processing:0});
+ assert.deepEqual(Batch.retryIds(job),['2']);
+ assert.equal(job.items[1].error,'link ausente');
+ assert.ok(states.some(s=>s.items[0].status==='processing'));assert.equal(job.status,'finished');
+ seen=[];
+ job=await Batch.run(Batch.make(products,'b'),{persist:async()=>{},shouldStop:async()=>seen.length===1,process:async p=>seen.push(p.id)});
+ assert.equal(job.status,'stopped');assert.deepEqual(seen,['1']);assert.deepEqual(Batch.retryIds(job),['2','3']);
+ assert.deepEqual(Batch.retryIds(Batch.set(Batch.make(products,'c'),'1','processing')),['1','2','3']);
+ let storage={};global.chrome={storage:{local:{get:async k=>({[k]:storage[k]}),set:async values=>Object.assign(storage,values)}}};
+ await Batch.save(job);assert.equal((await Batch.load()).status,'stopped');
+ await Batch.requestStop('b');assert.equal(await Batch.stopped('b'),true);assert.equal(await Batch.stopped('c'),false);
+ console.log('OK: meta, deduplicação, progresso por item, interrupção, falhas persistentes e retentativas.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

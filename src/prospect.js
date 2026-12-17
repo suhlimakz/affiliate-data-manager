@@ -5,6 +5,13 @@ const Prospect = (() => {
   const load = async () => (await chrome.storage.local.get(key))[key] || [];
   const save = async items => chrome.storage.local.set({[key]:items});
   const merge = (previous, incoming) => [...new Map([...previous,...incoming].map(p=>[p.id,p])).values()];
+  // Atualiza itens conhecidos mesmo ao atingir a meta, sem remover capturas anteriores.
+  function mergeLimited(previous,incoming,limit){
+    if(!Number.isInteger(limit)||limit<1||limit>10000)throw new Error('Meta deve ser um inteiro entre 1 e 10.000.');
+    const map=new Map(previous.map(p=>[p.id,p]));
+    for(const p of incoming)if(map.has(p.id)||map.size<limit)map.set(p.id,p);
+    return [...map.values()];
+  }
   const rate = p => Number.isFinite(p.price) && p.price>0 && Number.isFinite(p.commission) ? 100*p.commission/p.price : null;
   const normalize = s => String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const min = (v,b) => b==null || (Number.isFinite(v)&&v>=b);
@@ -29,6 +36,6 @@ const Prospect = (() => {
     });
     return {total:eligible.length,items:eligible.slice(0,f.limit)};
   }
-  return {key,defaults,load,save,merge,rate,filter};
+  return {key,defaults,load,save,merge,mergeLimited,rate,filter};
 })();
 if(typeof module!=='undefined')module.exports=Prospect;

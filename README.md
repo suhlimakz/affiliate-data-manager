@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.2.1
+# SHEIN Affiliate Exporter — v1.3.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,20 +24,22 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.2.1.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.3.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
-## Garimpo (v1.2.1)
+## Garimpo (v1.3.0)
 
 1. Pesquise no painel de afiliados SHEIN. Abra a extensão e clique em **Capturar para garimpo**.
-2. A extensão abre a página de garimpo, separada da coleção principal. Para capturar mais, volte à aba SHEIN, role manualmente e repita.
+2. Configure a **Meta de produtos acumulados** no popup. Marque **Continuar na pesquisa** para evitar abrir o garimpo a cada captura. Role manualmente e repita a captura: os IDs são acumulados até a meta e os já capturados podem ser atualizados. A meta se aplica à coleção de garimpo, não à coleção principal; se já houver mais que a meta, os anteriores não são apagados. Abra o garimpo quando terminar.
 3. Defina filtros por nome/ID, preço, comissão em R$, percentual estimado, desconto e comissão extra. Por padrão são exibidos até 50 produtos não escolhidos com comissão positiva, ordenados por maior comissão.
 4. Clique em **Aplicar filtros**, marque os itens ou use **Selecionar exibidos**, depois **Salvar selecionados**. Isso tenta obter o link pelo botão Ganhe na aba de origem e grava os produtos com link na coleção local. Mantenha a pesquisa aberta e os cards carregados. Falhas são informadas e podem ser repetidas.
-5. Em **Meus produtos locais**, você pode cadastrar os links e exportar o CSV como antes.
-6. **Limpar garimpo** limpa somente a área de prévia. Não apaga a coleção local.
-7. O percentual é estimado: comissão anunciada dividida pelo preço, sem comissão extra. Produtos sem valores conhecidos são excluídos dos filtros ativos; para incluir comissões desconhecidas, desligue o filtro correspondente.
+5. Acompanhe o progresso por produto no garimpo ou no popup da extensão. **Interromper** encerra após o produto em curso, conservando os links já salvos; o último lote permanece no armazenamento local. **Tentar novamente falhas e pendentes** processa somente os itens não concluídos do último lote. Recapture os cards ausentes antes de repetir; o botão Ganhe continua dependendo de o card estar no HTML da aba original. Evite trocar de aba ou usar a área de transferência durante a obtenção do link.
+6. O produto é identificado como já cadastrado ou com link na tabela. **Ocultar produtos já com link** remove os produtos concluídos da prévia.
+7. Em **Meus produtos locais**, você pode cadastrar os links e exportar o CSV como antes.
+8. **Limpar garimpo** limpa somente a área de prévia. Não apaga a coleção local.
+9. O percentual é estimado: comissão anunciada dividida pelo preço, sem comissão extra. Produtos sem valores conhecidos são excluídos dos filtros ativos; para incluir comissões desconhecidas, desligue o filtro correspondente.
 
-A extensão solicita clipboardRead e acesso a m.shein.com para obter links durante o salvamento; mantém e a mesma chave de armazenamento da coleção principal. Nenhuma configuração de conta ou favorito da SHEIN é modificada.
+A extensão solicita clipboardRead e acesso a m.shein.com para obter links durante o salvamento; mantém a mesma chave de armazenamento da coleção principal. Nenhuma configuração de conta ou favorito da SHEIN é modificada.
 
 ## Dados
 
@@ -47,7 +49,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A leitura da área de transferência ocorre durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.3.0 não acrescenta novas permissões. A leitura da área de transferência ocorre durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -58,4 +60,4 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
 
-Teste adicional: `node tests/prospect.test.cjs`.
+Testes adicionais: `node tests/prospect.test.cjs`, `node tests/link-clean.test.cjs` e `node tests/batch.test.cjs`. O acompanhamento de lote usa Web Locks para evitar processamentos simultâneos no Chrome. A rolagem continua manual e a nova versão deve ser validada no navegador antes da publicação.

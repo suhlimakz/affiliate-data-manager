@@ -32,7 +32,7 @@ $('prospectCapture').onclick=async()=>{
     if(!result||result.error)throw new Error(result?.error||'Não foi possível ler a página.');
     if(!result.products.length)throw new Error('Nenhum produto encontrado. Aguarde o carregamento.');
     const previous=await Prospect.load();
-    const merged=Prospect.merge(previous,result.products);
+    const merged=Prospect.merge(previous,result.products.map(p=>({...p,source_tab_id:tab.id})));
     await Prospect.save(merged);
     $('status').textContent=result.products.length+' encontrados · '+(merged.length-previous.length)+' novos no garimpo.';
     await chrome.tabs.create({url:chrome.runtime.getURL('garimpo/index.html')});

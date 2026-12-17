@@ -6,7 +6,7 @@ const SAE = (() => {
     const map = new Map(old.map(p => [p.id,p]));
     for(const p of incoming) {
       const prior = map.get(p.id);
-      map.set(p.id,{...prior,...p,affiliate_url:prior?.affiliate_url || '', promotional_text:prior?.promotional_text || '',category:prior?.category || ''});
+      map.set(p.id,{...prior,...p,affiliate_url:prior?.affiliate_url || p.affiliate_url || '', promotional_text:prior?.promotional_text || p.promotional_text || '',category:prior?.category || ''});
     }
     return [...map.values()];
   }

@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter
+# SHEIN Affiliate Exporter — v1.1.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -20,6 +20,25 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 6. Na SHEIN, clique em **Ganhe** no produto desejado; volte para o gerenciador e clique em **Adicionar link** no produto correspondente. Cole o texto inteiro (Ctrl+V), confira o produto e salve.
 7. Marque os produtos que deseja exportar e clique em **Exportar selecionados**. O CSV usa UTF-8 com BOM e ponto e vírgula, com valores de preço em formato numérico decimal com ponto.
 
+## Atualização de uma versão anterior
+
+1. Exporte um CSV de backup na versão atual.
+2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.1.0.
+4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
+
+## Garimpo (v1.1.0)
+
+1. Pesquise no painel de afiliados SHEIN. Abra a extensão e clique em **Capturar para garimpo**.
+2. A extensão abre a página de garimpo, separada da coleção principal. Para capturar mais, volte à aba SHEIN, role manualmente e repita.
+3. Defina filtros por nome/ID, preço, comissão em R$, percentual estimado, desconto e comissão extra. Por padrão são exibidos até 50 produtos não escolhidos com comissão positiva, ordenados por maior comissão.
+4. Clique em **Aplicar filtros**, marque os itens ou use **Selecionar exibidos**, depois **Salvar selecionados**. Isso grava os dados somente na coleção local SHEIN Affiliate Exporter, não nos corações da SHEIN.
+5. Em **Meus produtos locais**, você pode cadastrar os links e exportar o CSV como antes.
+6. **Limpar garimpo** limpa somente a área de prévia. Não apaga a coleção local.
+7. O percentual é estimado: comissão anunciada dividida pelo preço, sem comissão extra. Produtos sem valores conhecidos são excluídos dos filtros ativos; para incluir comissões desconhecidas, desligue o filtro correspondente.
+
+A extensão mantém as mesmas permissões e a mesma chave de armazenamento da coleção principal. Nenhuma configuração de conta ou favorito da SHEIN é modificada.
+
 ## Dados
 
 ID interno observado no atributo beatingHeart, nome, preço, desconto, comissão anunciada, extra, quantidade de avaliações (texto), imagem, estado do coração, origem e data da coleta. Link e texto promocional são incluídos quando fornecidos manualmente; categoria opcional.
@@ -38,3 +57,5 @@ Campos desconhecidos ficam vazios. Comissões são estimativas anunciadas, não 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Teste adicional: `node tests/prospect.test.cjs`.

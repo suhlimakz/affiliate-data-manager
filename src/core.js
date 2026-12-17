@@ -1,4 +1,4 @@
-const MM = (() => {
+const SAE = (() => {
   const key = 'mm_products_v1';
   const load = async () => (await chrome.storage.local.get(key))[key] || [];
   const save = async products => chrome.storage.local.set({[key]:products});
@@ -28,4 +28,4 @@ const MM = (() => {
   };
   return {load,save,merge,parseShare,csv};
 })();
-if (typeof module !== 'undefined') module.exports = MM;
+if (typeof module !== 'undefined') module.exports = SAE;

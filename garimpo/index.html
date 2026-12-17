@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHEIN Affiliate Exporter | Garimpo</title><link rel="stylesheet" href="../src/style.css"></head>
+<body class="dashboard prospect"><header><div class="logo">SAE</div><div><strong>SHEIN Affiliate Exporter</strong><small>Produtos e links de afiliados</small></div><nav><a href="index.html" aria-current="page">Garimpo</a><a href="../dashboard/index.html">Meus produtos locais</a></nav></header>
+<main><div class="section-heading"><div><h1>Garimpo de produtos</h1><p class="hint">Capture resultados pela extensão na SHEIN. Filtre e salve os produtos interessantes na sua coleção local.</p></div><div class="actions"><button id="affiliate">Abrir painel SHEIN ↗</button><button id="clear" class="danger">Limpar garimpo</button></div></div>
+<div class="stats"><div><b id="total">0</b><small>Capturados</small></div><div><b id="eligible">0</b><small>Elegíveis</small></div><div><b id="showing">0</b><small>Exibidos</small></div></div>
+<form id="filters" class="filter-panel"><div class="section-heading"><h2>Filtros</h2><button id="reset" type="button">Restaurar padrões</button></div>
+<div class="filter-grid">
+<label>Buscar nome ou ID<input id="query" type="text" placeholder="Ex.: body preto"></label>
+<label>Quantidade máxima<input id="limit" type="number" min="1" max="10000" step="1" value="50" required></label>
+<label>Preço mínimo (R$)<input id="minPrice" type="number" min="0" step=".01" placeholder="Sem mínimo"></label>
+<label>Preço máximo (R$)<input id="maxPrice" type="number" min="0" step=".01" placeholder="Sem máximo"></label>
+<label>Comissão mínima (R$)<input id="minCommission" type="number" min="0" step=".01" placeholder="Sem mínimo"></label>
+<label>Comissão estimada mínima (%)<input id="minRate" type="number" min="0" step=".01" placeholder="Sem mínimo"></label>
+<label>Desconto mínimo (%)<input id="minDiscount" type="number" min="0" step=".01" placeholder="Sem mínimo"></label>
+<label>Ordenar por<select id="sort"><option value="commission">Maior comissão</option><option value="rate">Maior % de comissão</option><option value="extra">Maior comissão extra</option><option value="discount">Maior desconto</option><option value="priceAsc">Menor preço</option><option value="priceDesc">Maior preço</option><option value="original">Ordem de captura</option></select></label>
+</div><div class="filter-checks"><label class="choice"><input id="ignoreChosen" type="checkbox" checked> Ignorar já escolhidos na SHEIN</label><label class="choice"><input id="ignoreZero" type="checkbox" checked> Ignorar comissão zero ou desconhecida</label><label class="choice"><input id="extraOnly" type="checkbox"> Somente comissão extra</label></div>
+<p class="hint">Percentual estimado = comissão anunciada ÷ preço × 100. Não inclui a comissão extra e não representa garantia de pagamento. Valores ausentes não passam por filtros numéricos ativos.</p><button class="primary" type="submit">Aplicar filtros</button><p id="filterError" role="alert"></p></form>
+<div class="section-heading results-head"><div><h2>Produtos encontrados</h2><p id="summary" class="hint"></p></div><div class="actions"><button id="selectAll">Selecionar exibidos</button><button class="primary" id="save" disabled>Salvar selecionados (0)</button></div></div>
+<p id="feedback" role="status"></p>
+<div class="table-wrap"><table><thead><tr><th>Seleção</th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>% estimada</th><th>Extra</th><th>Na SHEIN</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto encontrado.</div></div>
+<p class="hint">Salvar selecionados adiciona os dados à sua coleção SHEIN Affiliate Exporter. Nesta versão não marca corações na SHEIN nem gera links automaticamente.</p>
+</main><script src="../src/core.js"></script><script src="../src/prospect.js"></script><script src="garimpo.js"></script></body></html>

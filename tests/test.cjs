@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const MM=require('../src/core.js');
+const SAE=require('../src/core.js');
 (()=>{
  const card=(id,name,price,chosen,extra={})=>{
  const fields={
@@ -29,11 +29,11 @@ const MM=require('../src/core.js');
  assert.equal(first.id,'146309700');assert.equal(first.price,85.9);assert.equal(first.commission,17.18);assert.equal(first.extra_commission,30);assert.equal(first.image_url,'https://img.ltwebstatic.com/example.jpg');assert.equal(first.chosen,false);assert.equal(first.discount,null);
  assert.equal(second.price,1161.59);assert.equal(second.chosen,true);assert.equal(second.discount,20);assert.equal(second.commission,null);
  const link='https://onelink.shein.com/64/example?ismg_ol=example';
- assert.equal(MM.parseShare('Oferta!\n'+link),link);
- assert.throws(()=>MM.parseShare('https://example.org'));
- assert.throws(()=>MM.parseShare(link+' '+link+'2'));
- const merged=MM.merge([{...first,affiliate_url:link,category:'Body'}],[{...first,price:70},second]);assert.equal(merged.length,2);assert.equal(merged[0].affiliate_url,link);assert.equal(merged[0].price,70);assert.equal(merged[0].category,'Body');
- assert.match(MM.csv([{...first,name:'"Teste";\nproduto'}]),/"""Teste"";\nproduto"/);
- assert.match(MM.csv([{...first,name:'=1+1'}]),/"'=1\+1"/);
+ assert.equal(SAE.parseShare('Oferta!\n'+link),link);
+ assert.throws(()=>SAE.parseShare('https://example.org'));
+ assert.throws(()=>SAE.parseShare(link+' '+link+'2'));
+ const merged=SAE.merge([{...first,affiliate_url:link,category:'Body'}],[{...first,price:70},second]);assert.equal(merged.length,2);assert.equal(merged[0].affiliate_url,link);assert.equal(merged[0].price,70);assert.equal(merged[0].category,'Body');
+ assert.match(SAE.csv([{...first,name:'"Teste";\nproduto'}]),/"""Teste"";\nproduto"/);
+ assert.match(SAE.csv([{...first,name:'=1+1'}]),/"'=1\+1"/);
  console.log('OK: extração, valores monetários, favoritos, imagem, deduplicação, links e CSV.');
 })();

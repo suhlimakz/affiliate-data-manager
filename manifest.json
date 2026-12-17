@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "SHEIN Affiliate Exporter",
+  "version": "1.0",
+  "description": "Organize produtos do painel de afiliados SHEIN e seus links de divulgação.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_title": "SHEIN Affiliate Exporter"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}

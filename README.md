@@ -1,6 +1,6 @@
-# SHEIN Affiliate Exporter — v1.2.0
+# SHEIN Affiliate Exporter — v1.2.1
 
-Extensão experimental (Chrome Manifest V2), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
+Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
 ## Instalação no Windows / Chrome
 
@@ -24,10 +24,10 @@ Extensão experimental (Chrome Manifest V2), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.2.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.2.1.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
-## Garimpo (v1.3.0)
+## Garimpo (v1.2.1)
 
 1. Pesquise no painel de afiliados SHEIN. Abra a extensão e clique em **Capturar para garimpo**.
 2. A extensão abre a página de garimpo, separada da coleção principal. Para capturar mais, volte à aba SHEIN, role manualmente e repita.
@@ -43,7 +43,7 @@ A extensão solicita clipboardRead e acesso a m.shein.com para obter links duran
 
 ID interno observado no atributo beatingHeart, nome, preço, desconto, comissão anunciada, extra, quantidade de avaliações (texto), imagem, estado do coração, origem e data da coleta. Link e texto promocional são incluídos quando obtidos pelo botão Ganhe ou fornecidos manualmente; categoria opcional.
 
-Campos desconhecidos ficam vazios. Comissões são estimativas anunciadas, não garantia de pagamento. Preços podem mudar. O CSV é um formato intermediário, ainda não adaptado à planilha do Universo Heels Dance.
+A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` preserva o texto original. Registros antigos são normalizados ao carregar a coleção. Campos desconhecidos ficam vazios. Comissões são estimativas anunciadas, não garantia de pagamento. Preços podem mudar. O CSV é um formato intermediário, ainda não adaptado à planilha do Universo Heels Dance.
 
 ## Segurança e limitações
 

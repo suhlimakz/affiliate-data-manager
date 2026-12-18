@@ -18,3 +18,20 @@
 .batch-error-card details{margin-top:10px;border-top:1px solid #eed7d1;padding-top:8px}
 .batch-error-card summary{cursor:pointer;color:#6c4540;font-weight:600;width:fit-content}
 .batch-error-card pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6efeb;border-radius:6px;padding:10px;margin:8px 0 0;color:#593b36;font-size:12px}
+
+/* Organização local dos produtos */
+.organization .org-nav{margin-bottom:12px}
+.org-filters{display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(130px,1fr));gap:12px;background:white;padding:16px;border:1px solid var(--line);border-radius:12px}
+.org-filters label,.org-dialog label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.org-filters input,.org-filters select,.org-dialog select,.org-dialog input,.org-dialog textarea{font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:10px;color:#1d3026;background:white;min-width:0;width:100%}
+.org-actions{margin:12px 0}.org-actions .hint{margin-right:auto}
+.organization table{min-width:1280px}.org-link button{font-size:12px;padding:7px 9px;white-space:nowrap}.org-link small{margin:0 0 6px}
+.org-tags{min-width:110px;max-width:180px}.org-tags .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:2px}.org-date{white-space:nowrap}
+.publication-pending{background:#f0e7d2;color:#795b1d}.publication-published{background:#dceee0;color:#27603d}.publication-archived{background:#e8e8e8;color:#535353}
+.org-dialog{max-width:640px;max-height:90vh;overflow:auto}.org-dialog h2{margin-top:0}.org-dialog form>label{margin-top:12px}.org-dialog textarea{min-height:80px;resize:vertical;margin:6px 0 0;display:block}.org-dialog input[type=text]{margin-top:0}
+.org-dialog form>input{margin-top:6px}.org-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.org-dialog [role=alert]{color:#9a3838;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1050px){.org-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.org-filters label:first-child{grid-column:1/-1}}
+@media(max-width:540px){.org-filters,.org-grid{grid-template-columns:1fr}.org-actions .hint{width:100%}}
+
+.organization .org-filters #clearFilters{grid-column:1/-1;justify-self:start}
+.org-dialog #newCategoryField{margin-top:12px}.org-dialog #newCategoryField input{margin-top:6px}

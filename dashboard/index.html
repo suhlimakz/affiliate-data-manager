@@ -1,8 +1,37 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>SHEIN Affiliate Exporter | Produtos</title><link rel="stylesheet" href="../src/style.css"></head><body class="dashboard"><header><div class="logo">SAE</div><div><strong>SHEIN Affiliate Exporter</strong><small>Produtos e links de afiliados</small></div></header>
-<main><h1>Produtos coletados</h1><p class="hint">Para adicionar links, clique em Ganhe na SHEIN, volte para esta aba e cole o conteúdo no produto correspondente.</p>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHEIN Affiliate Exporter | Produtos</title><link rel="stylesheet" href="../src/style.css"></head>
+<body class="dashboard">
+<header><div class="logo">SAE</div><div><strong>SHEIN Affiliate Exporter</strong><small>Produtos e links de afiliados</small></div></header>
+<main class="organization">
+<h1>Produtos coletados</h1><p class="hint">Organize seus produtos para divulgação. Para adicionar links manualmente, clique em Ganhe na SHEIN e cole o conteúdo no produto correspondente.</p>
 <div class="stats"><div><b id="total">0</b><small>Produtos</small></div><div><b id="linked">0</b><small>Com link</small></div><div><b id="pending">0</b><small>Sem link</small></div></div>
-<div class="toolbar"><input id="search" placeholder="Buscar nome ou ID" aria-label="Buscar"><select id="filter" aria-label="Filtrar por link"><option value="all">Todos os links</option><option value="pending">Sem link</option><option value="linked">Com link</option></select><select id="sort" aria-label="Ordenar"><option value="recent">Mais recentes</option><option value="price">Menor preço</option><option value="commission">Maior comissão</option></select><a class="button-link" href="../garimpo/index.html">Abrir garimpo</a><button id="open">Minhas escolhas ↗</button><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
+<div class="toolbar org-nav"><a class="button-link" href="../garimpo/index.html">Abrir garimpo</a><button id="open">Minhas escolhas ↗</button><button id="newCategory">Nova categoria</button></div>
+<div class="org-filters">
+<label>Buscar<input id="search" placeholder="Nome, ID, categoria ou tag"></label>
+<label>Link<select id="filter"><option value="all">Todos os links</option><option value="pending">Sem link</option><option value="linked">Com link</option></select></label>
+<label>Categoria<select id="categoryFilter"><option value="all">Todas</option><option value="none">Sem categoria</option></select></label>
+<label>Status de publicação<select id="publicationFilter"><option value="all">Todos</option><option value="pending">Pendente</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></label>
+<label>Ordenar<select id="sort"><option value="recent">Coleta mais recente</option><option value="updated">Última atualização</option><option value="price">Menor preço</option><option value="commission">Maior comissão</option></select></label>
+<button id="clearFilters" type="button">Limpar filtros</button>
+</div>
+<div class="toolbar org-actions"><span id="resultCount" class="hint"></span><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
 <p id="feedback" role="status"></p>
-<div class="table-wrap"><table><thead><tr><th><input id="all" aria-label="Selecionar todos os resultados" type="checkbox"></th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Extra</th><th>Link de afiliado</th><th>Categoria</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto. Abra o painel SHEIN e use a extensão para coletar.</div></div>
-</main><dialog id="editor"><h2>Dados de divulgação</h2><p id="productName"></p><label for="share">Texto copiado do botão Ganhe (ou link)</label><textarea id="share" placeholder="Cole aqui o texto da SHEIN"></textarea><label for="category">Categoria (opcional)</label><input id="category" type="text" placeholder="Ex.: Bodysuits"><p id="error" role="alert"></p><div class="actions"><button id="cancel">Cancelar</button><button id="save" class="primary">Salvar</button></div></dialog>
-<script src="../src/core.js"></script><script src="dashboard.js"></script></body></html>
+<div class="table-wrap"><table><thead><tr><th><input id="all" aria-label="Selecionar todos os resultados" type="checkbox"></th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Extra</th><th>Link de afiliado / edição</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualizado em</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto.</div></div>
+</main>
+<dialog id="editor" class="org-dialog"><h2>Editar produto</h2><p id="productId" class="hint"></p>
+<form id="editForm">
+<label for="productName">Nome do produto</label><textarea id="productName" rows="3" required></textarea>
+<div class="org-grid">
+<label>Preço (R$)<input id="price" type="number" min="0" step="any"></label><label>Desconto (%)<input id="discount" type="number" min="0" max="100" step="any"></label>
+<label>Comissão (R$)<input id="commission" type="number" min="0" step="any"></label><label>Comissão extra (R$)<input id="extra_commission" type="number" min="0" step="any"></label>
+<label>Categoria<select id="category"><option value="">Sem categoria</option><option value="new">+ Criar nova categoria</option></select></label>
+<label>Status de publicação<select id="publication"><option value="pending">Pendente</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></label>
+</div>
+<div id="newCategoryField" class="hidden"><label for="newCategoryName">Nome da nova categoria</label><input id="newCategoryName" type="text" placeholder="Ex.: Moda fitness" disabled></div>
+<label for="tags">Tags (separadas por vírgula)</label><input id="tags" type="text" placeholder="Ex.: promoção, pet, favoritos">
+<label for="share">Texto copiado do botão Ganhe (ou link)</label><textarea id="share" placeholder="Cole aqui o texto da SHEIN" rows="4"></textarea>
+<p id="error" role="alert"></p><div class="actions"><button id="cancel" type="button">Cancelar</button><button id="save" class="primary" type="submit">Salvar</button></div>
+</form></dialog>
+<dialog id="categoryEditor" class="org-dialog"><h2>Nova categoria</h2><form id="categoryForm"><label for="categoryName">Nome da categoria</label><input id="categoryName" type="text" required placeholder="Ex.: Moda fitness"><p id="categoryError" role="alert"></p><div class="actions"><button type="button" id="categoryCancel">Cancelar</button><button type="submit" class="primary" id="categorySave">Criar categoria</button></div></form></dialog>
+<script src="../src/core.js"></script><script src="../src/batch.js"></script><script src="dashboard.js"></script>
+</body></html>

@@ -1,28 +1,125 @@
 const $=id=>document.getElementById(id);
-let products=[], selected=new Set(), editing=null, visible=[];
-const brl=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let products=[], categoryList=[], selected=new Set(), editing=null, editSnapshot=null, visible=[], busy=false, revision=0;
+const brl=n=>n==null?'—':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function dateLabel(value){const d=new Date(value);return value&&!isNaN(d)?d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';}
 function cell(row,value,cls){const td=document.createElement('td');if(cls)td.className=cls;td.textContent=value;row.append(td);return td;}
+function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o;}
+function populateCategories(){
+ const filter=$('categoryFilter'), previous=filter.value;
+ filter.replaceChildren(option('all','Todas'),option('none','Sem categoria'),...categoryList.map(c=>option('cat:'+SAE.fold(c),c)));
+ filter.value=[...filter.options].some(o=>o.value===previous)?previous:'all';
+ const category=$('category'), previousCategory=category.value;
+ category.replaceChildren(option('','Sem categoria'),...categoryList.map(c=>option('cat:'+SAE.fold(c),c)),option('new','+ Criar nova categoria'));
+ category.value=[...category.options].some(o=>o.value===previousCategory)?previousCategory:'';
+ toggleNewCategory();
+}
+function toggleNewCategory(){
+ const create=$('category').value==='new';
+ $('newCategoryField').classList.toggle('hidden',!create);
+ $('newCategoryName').disabled=!create;
+ $('newCategoryName').required=create;
+}
 function render(){
  $('total').textContent=products.length;$('linked').textContent=products.filter(p=>p.affiliate_url).length;$('pending').textContent=products.filter(p=>!p.affiliate_url).length;
- const q=$('search').value.toLocaleLowerCase('pt-BR');
- visible=products.filter(p=>(p.name+' '+p.id).toLocaleLowerCase('pt-BR').includes(q) && ($('filter').value==='all'||($('filter').value==='linked'?p.affiliate_url:!p.affiliate_url)));
- visible.sort((a,b)=>$('sort').value==='price'?(a.price??Infinity)-(b.price??Infinity):$('sort').value==='commission'?(b.commission??-1)-(a.commission??-1):b.collected_at.localeCompare(a.collected_at));
+ visible=SAE.filterProducts(products,{query:$('search').value,link:$('filter').value,category:$('categoryFilter').value,publication:$('publicationFilter').value});
+ const sort=$('sort').value;
+ visible.sort((a,b)=>sort==='price'?(a.price??Infinity)-(b.price??Infinity):sort==='commission'?(b.commission??-1)-(a.commission??-1):sort==='updated'?String(SAE.updatedAt(b)).localeCompare(String(SAE.updatedAt(a))):String(b.collected_at??'').localeCompare(String(a.collected_at??'')));
+ const ids=new Set(visible.map(p=>p.id));selected=new Set([...selected].filter(id=>ids.has(id)));
  $('rows').replaceChildren();$('empty').classList.toggle('hidden',!!visible.length);
- for(const p of visible){const tr=document.createElement('tr');let td=cell(tr,'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(p.id);cb.setAttribute('aria-label','Selecionar '+p.name);cb.onchange=()=>{cb.checked?selected.add(p.id):selected.delete(p.id);updateSelection();};td.append(cb);
- td=cell(tr,'');if(p.image_url){let img=document.createElement('img');img.src=p.image_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';td.append(img);}else td.textContent='—';
- td=cell(tr,p.name,'name');const small=document.createElement('small');small.textContent='ID '+p.id+' · '+(p.chosen===true?'Escolhido':p.chosen===false?'Não escolhido':'Estado desconhecido')+(p.reviews?' · '+p.reviews+' avaliações':'');td.append(small);
- cell(tr,brl(p.price));cell(tr,p.discount==null?'—':p.discount+'%');cell(tr,brl(p.commission));cell(tr,brl(p.extra_commission));
- td=cell(tr,'');const btn=document.createElement('button');btn.textContent=p.affiliate_url?'Editar link':'Adicionar link';btn.onclick=()=>edit(p.id);td.append(btn);cell(tr,p.category||'—');$('rows').append(tr);}
+ $('empty').textContent=products.length?'Nenhum produto corresponde aos filtros.':'Nenhum produto. Abra o painel SHEIN e use a extensão para coletar.';
+ $('resultCount').textContent=visible.length+' de '+products.length+' produtos';
+ for(const p of visible){
+  const tr=document.createElement('tr');let td=cell(tr,'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(p.id);cb.setAttribute('aria-label','Selecionar '+p.name);cb.onchange=()=>{cb.checked?selected.add(p.id):selected.delete(p.id);updateSelection();};td.append(cb);
+  td=cell(tr,'');if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';td.append(img);}else td.textContent='—';
+  td=cell(tr,p.name,'name');const small=document.createElement('small');small.textContent='ID '+p.id+' · '+(p.chosen===true?'Escolhido':p.chosen===false?'Não escolhido':'Estado desconhecido')+(p.reviews?' · '+p.reviews+' avaliações':'');td.append(small);
+  cell(tr,brl(p.price));cell(tr,p.discount==null?'—':p.discount+'%');cell(tr,brl(p.commission));cell(tr,brl(p.extra_commission));
+  td=cell(tr,'','org-link');const badge=document.createElement('small');badge.textContent=p.affiliate_url?'Com link':'Sem link';td.append(badge);
+  const btn=document.createElement('button');btn.textContent='Editar produto';btn.onclick=()=>edit(p.id);td.append(btn);
+  cell(tr,p.category||'—');td=cell(tr,'','org-tags');const labels=SAE.tags(p.tags);
+  if(!labels.length)td.textContent='—';else for(const tag of labels){const span=document.createElement('span');span.className='tag';span.textContent=tag;td.append(span);}
+  td=cell(tr,'');const status=document.createElement('span');status.className='tag publication-'+SAE.status(p.status);status.textContent=SAE.statuses[SAE.status(p.status)];td.append(status);
+  cell(tr,dateLabel(SAE.updatedAt(p)),'org-date');$('rows').append(tr);
+ }
  updateSelection();
 }
-function updateSelection(){const n=visible.filter(p=>selected.has(p.id)).length;$('all').checked=!!visible.length&&n===visible.length;$('all').indeterminate=n>0&&n<visible.length;$('export').textContent='Exportar selecionados ('+selected.size+')';$('export').disabled=!selected.size;$('remove').disabled=!selected.size;}
-function edit(id){const p=products.find(x=>x.id===id);editing=id;$('productName').textContent=p.name;$('share').value=p.promotional_text||p.affiliate_url||'';$('category').value=p.category||'';$('error').textContent='';$('editor').showModal();}
-$('cancel').onclick=()=>$('editor').close();
-$('save').onclick=async()=>{try{const latest=await SAE.load(), p=latest.find(x=>x.id===editing);if(!p)throw new Error('Produto não encontrado.');const raw=$('share').value.trim();p.affiliate_url=raw?SAE.parseShare(raw):'';if(p.affiliate_url&&latest.some(x=>x.id!==p.id&&x.affiliate_url===p.affiliate_url))throw new Error('Este link já está registrado em outro produto. Confira antes de salvar.');p.promotional_text=raw;p.category=$('category').value.trim();await SAE.save(latest);$('editor').close();$('feedback').textContent='Dados atualizados. Confira se o link corresponde ao produto.';await reload();}catch(e){$('error').textContent=e.message;}};
+function updateSelection(){const n=visible.filter(p=>selected.has(p.id)).length;$('all').checked=!!visible.length&&n===visible.length;$('all').indeterminate=n>0&&n<visible.length;$('export').textContent='Exportar selecionados ('+selected.size+')';$('export').disabled=busy||!selected.size;$('remove').disabled=busy||!selected.size;}
+function edit(id){
+ const p=products.find(x=>x.id===id);if(!p||busy)return;
+ editing=id;editSnapshot=JSON.stringify(p);$('productId').textContent='ID '+p.id;$('productName').value=p.name||'';
+ for(const k of ['price','discount','commission','extra_commission'])$(k).value=p[k]??'';
+ $('share').value=p.promotional_text||p.affiliate_url||'';$('category').value=p.category?'cat:'+SAE.fold(p.category):'';$('newCategoryName').value='';toggleNewCategory();$('tags').value=SAE.tags(p.tags).join(', ');$('publication').value=SAE.status(p.status);$('error').textContent='';$('editor').showModal();
+}
+async function mutate(fn){
+ if(busy)return;
+ busy=true;$('save').disabled=true;$('categorySave').disabled=true;updateSelection();
+ try{
+  if(!navigator.locks)throw new Error('Atualize o Chrome para salvar com segurança.');
+  await navigator.locks.request(Batch.lock,{ifAvailable:true},async lock=>{if(!lock)throw new Error('Há um processamento em andamento. Aguarde o término do lote e tente novamente.');await fn();});
+ }finally{busy=false;$('save').disabled=false;$('categorySave').disabled=false;updateSelection();}
+}
+function canonicalCategory(value,list){return list.find(c=>SAE.fold(c)===SAE.fold(value))||value.trim();}
+function selectedCategory(list){
+ const value=$('category').value;
+ if(value==='new'){
+  const name=$('newCategoryName').value.trim();
+  if(!name)throw new Error('Informe o nome da nova categoria.');
+  return canonicalCategory(name,list);
+ }
+ if(!value)return '';
+ const name=list.find(c=>'cat:'+SAE.fold(c)===value);
+ if(!name)throw new Error('Categoria não encontrada. Selecione novamente.');
+ return name;
+}
+$('category').onchange=()=>{toggleNewCategory();if($('category').value==='new')$('newCategoryName').focus();};
+$('cancel').onclick=()=>{if(!busy)$('editor').close();};
+$('editor').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+$('editForm').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;$('error').textContent='';
+ try{
+  await mutate(async()=>{
+   const latest=await SAE.load(),p=latest.find(x=>x.id===editing);if(!p)throw new Error('Produto não encontrado.');
+   if(JSON.stringify(p)!==editSnapshot)throw new Error('Este produto foi atualizado em outra aba. Cancele e abra a edição novamente para evitar sobrescrever os dados.');
+   const fields={name:$('productName').value,category:'',tags:$('tags').value,status:$('publication').value};
+   for(const k of ['price','discount','commission','extra_commission'])fields[k]=$(k).value;
+   const cats=await SAE.loadCategories(latest);fields.category=selectedCategory(cats);
+   const updated=SAE.editProduct(p,fields);
+   const raw=$('share').value.trim();
+   if(raw!==(p.promotional_text||p.affiliate_url||'').trim()){
+    updated.affiliate_url=raw?SAE.parseShare(raw):'';updated.promotional_text=raw;
+    if(updated.affiliate_url&&latest.some(x=>x.id!==p.id&&x.affiliate_url===updated.affiliate_url))throw new Error('Este link já está registrado em outro produto. Confira antes de salvar.');
+   }
+   await SAE.saveCategories(SAE.categories(cats,[updated]));
+   await SAE.save(latest.map(x=>x.id===editing?updated:x));
+  });
+  $('editor').close();$('feedback').textContent='Produto atualizado. Confira se o link corresponde ao produto.';await reload();
+ }catch(e){$('error').textContent=e.message;}
+};
+$('newCategory').onclick=()=>{if(busy)return;$('categoryName').value='';$('categoryError').textContent='';$('categoryEditor').showModal();};
+$('categoryCancel').onclick=()=>{if(!busy)$('categoryEditor').close();};
+$('categoryEditor').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+$('categoryForm').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;$('categoryError').textContent='';
+ try{
+  await mutate(async()=>{
+   const name=$('categoryName').value.trim();if(!name)throw new Error('Informe o nome da categoria.');
+   const cats=await SAE.loadCategories(await SAE.load());
+   if(cats.some(c=>SAE.fold(c)===SAE.fold(name)))throw new Error('Essa categoria já existe.');
+   await SAE.saveCategories([...cats,name]);
+  });
+  $('categoryEditor').close();$('feedback').textContent='Categoria criada. Você pode atribuí-la ao editar um produto.';await reload();
+ }catch(e){$('categoryError').textContent=e.message;}
+};
 $('all').onchange=()=>{for(const p of visible)$('all').checked?selected.add(p.id):selected.delete(p.id);render();};
-for(const id of ['search','filter','sort'])$(id).addEventListener(id==='search'?'input':'change',render);
+for(const id of ['search','filter','sort','categoryFilter','publicationFilter'])$(id).addEventListener(id==='search'?'input':'change',render);
+$('clearFilters').onclick=()=>{
+ $('search').value='';$('filter').value='all';$('categoryFilter').value='all';$('publicationFilter').value='all';$('sort').value='recent';render();
+};
 $('open').onclick=()=>chrome.tabs.create({url:'https://m.shein.com/br/affiliate/items'});
-$('remove').onclick=async()=>{if(!confirm('Excluir '+selected.size+' produtos da extensão? Isso não altera os favoritos da SHEIN.'))return;await SAE.save((await SAE.load()).filter(p=>!selected.has(p.id)));selected.clear();await reload();};
+$('remove').onclick=async()=>{
+ if(busy||!selected.size||!confirm('Excluir '+selected.size+' produtos da extensão? Isso não altera os favoritos da SHEIN.'))return;
+ const ids=new Set(selected);
+ try{await mutate(async()=>{const latest=await SAE.load();await SAE.saveCategories(await SAE.loadCategories(latest));await SAE.save(latest.filter(p=>!ids.has(p.id)));});selected.clear();$('feedback').textContent='Produtos selecionados excluídos.';await reload();}catch(e){$('feedback').textContent=e.message;}
+};
 $('export').onclick=()=>{const list=products.filter(p=>selected.has(p.id));if(!list.length)return;const url=URL.createObjectURL(new Blob([SAE.csv(list)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='shein-affiliate-exporter-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('feedback').textContent=list.length+' produtos exportados.';};
-async function reload(){products=await SAE.load();selected=new Set([...selected].filter(id=>products.some(p=>p.id===id)));render();}
-chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.mm_products_v1)reload();});reload();
+async function reload(){const rev=++revision;try{const fresh=await SAE.load(),cats=await SAE.loadCategories(fresh);if(rev!==revision)return;products=fresh;categoryList=cats;populateCategories();render();}catch(e){$('feedback').textContent='Não foi possível carregar os produtos: '+e.message;}}
+chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.mm_products_v1||changes[SAE.categoryKey]))reload();});reload();

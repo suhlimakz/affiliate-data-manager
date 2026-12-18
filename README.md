@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.3.0
+# SHEIN Affiliate Exporter — v1.3.1
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,10 +24,10 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.3.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.3.1.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
-## Garimpo (v1.3.0)
+## Garimpo (v1.3.1)
 
 1. Pesquise no painel de afiliados SHEIN. Abra a extensão e clique em **Capturar para garimpo**.
 2. Configure a **Meta de produtos acumulados** no popup. Marque **Continuar na pesquisa** para evitar abrir o garimpo a cada captura. Role manualmente e repita a captura: os IDs são acumulados até a meta e os já capturados podem ser atualizados. A meta se aplica à coleção de garimpo, não à coleção principal; se já houver mais que a meta, os anteriores não são apagados. Abra o garimpo quando terminar.
@@ -49,7 +49,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.3.0 não acrescenta novas permissões. A leitura da área de transferência ocorre durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.3.1 não acrescenta novas permissões. A leitura da área de transferência ocorre durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -60,4 +60,4 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
 
-Testes adicionais: `node tests/prospect.test.cjs`, `node tests/link-clean.test.cjs` e `node tests/batch.test.cjs`. O acompanhamento de lote usa Web Locks para evitar processamentos simultâneos no Chrome. A rolagem continua manual e a nova versão deve ser validada no navegador antes da publicação.
+Testes adicionais: `node tests/prospect.test.cjs`, `node tests/link-clean.test.cjs`, `node tests/batch.test.cjs` e `node tests/errors.test.cjs`. O acompanhamento de lote usa Web Locks para evitar processamentos simultâneos no Chrome. As falhas de captura apresentam motivo e orientação em português; o nome completo e a mensagem original ficam em Detalhes técnicos. A rolagem continua manual e a nova versão deve ser validada no navegador antes da publicação.

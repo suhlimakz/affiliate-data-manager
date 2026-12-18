@@ -47,7 +47,17 @@ async function refreshBatch(){
  $('batchProgress').max=Math.max(c.total,1);$('batchProgress').value=c.success+c.failed;
  $('batchErrors').replaceChildren();
  for(const p of currentJob.items.filter(p=>p.status==='failed')){
-  const li=document.createElement('li');li.textContent=p.name+' (ID '+p.id+'): '+p.error;$('batchErrors').append(li);
+  const error=BatchErrors.describe(p.error);
+  const li=document.createElement('li');li.className='batch-error-card';
+  const heading=document.createElement('strong');heading.className='batch-error-heading';heading.textContent='Não foi possível obter o link comissionado';li.append(heading);
+  const name=document.createElement('div');name.className='batch-error-name';name.textContent='Produto: '+BatchErrors.shortName(p.name);name.title=p.name||'';li.append(name);
+  const id=document.createElement('small');id.textContent='ID: '+p.id;li.append(id);
+  const reason=document.createElement('p');reason.textContent='Motivo: '+error.message;li.append(reason);
+  const help=document.createElement('p');help.textContent='Como resolver: '+error.help;li.append(help);
+  const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Detalhes técnicos';details.append(summary);
+  const fullName=document.createElement('p');fullName.textContent='Produto completo: '+(p.name||'—');details.append(fullName);
+  const technical=document.createElement('pre');technical.textContent=error.technical;details.append(technical);li.append(details);
+  $('batchErrors').append(li);
  }
 }
 async function processItem(p){

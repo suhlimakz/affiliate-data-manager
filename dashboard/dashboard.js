@@ -122,7 +122,7 @@ $('clearFilters').onclick=()=>{
 };
 $('open').onclick=()=>chrome.tabs.create({url:'https://m.shein.com/br/affiliate/items'});
 $('remove').onclick=async()=>{
- if(busy||!selected.size||!confirm('Excluir '+selected.size+' produtos da extensão? Isso não altera os favoritos da SHEIN.'))return;
+ if(busy||!selected.size||!confirm('Excluir '+selected.size+' produtos da extensão? O histórico de variações dos produtos também será excluído. Isso não altera os favoritos da SHEIN.'))return;
  const ids=new Set(selected);
  try{await mutate(async()=>{const latest=await SAE.load();await SAE.saveCategories(await SAE.loadCategories(latest));await SAE.save(latest.filter(p=>!ids.has(p.id)));});selected.clear();$('feedback').textContent='Produtos selecionados excluídos.';await reload();}catch(e){$('feedback').textContent=e.message;}
 };

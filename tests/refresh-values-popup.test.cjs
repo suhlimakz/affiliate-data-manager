@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),S=require('../src/core.js');
+const html=fs.readFileSync(require.resolve('../popup/index.html'),'utf8');
+const elements=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],{value:'',checked:false,classList:{toggle(){}}}]));
+const $=id=>{assert.ok(elements[id],id);return elements[id];};
+$('only').checked=true;
+let products=[{id:'1',name:'Body',price:100,affiliate_url:'https://onelink.shein.com/64/example'}];
+let writes=0,allow=true,url='https://m.shein.com/br/affiliate/items';
+const captured=[{id:'1',price:80,chosen:false},{id:'2',name:'New',price:20,chosen:true}];
+const SAE={...S,load:async()=>structuredClone(products),save:async items=>{writes++;products=structuredClone(items);}};
+const chrome={tabs:{query:async()=>[{id:1,url}]},scripting:{executeScript:async()=>[{result:{products:captured}}]},storage:{local:{get:async()=>({})},onChanged:{addListener(){}}},runtime:{sendMessage:async()=>({})}};
+const navigator={locks:{request:async(_name,_opt,fn)=>fn(allow?{}:null),query:async()=>({held:[]})}};
+const Batch={lock:'test',load:async()=>null,counts:()=>({})},Prospect={loadCapture:async()=>({items:[],scope:null}),currentItems:()=>[]};
+const context=vm.createContext({SAE,chrome,navigator,Batch,Prospect,collectShein:()=>{},document:{getElementById:$},confirm:()=>true});
+vm.runInContext(fs.readFileSync(require.resolve('../popup/popup.js'),'utf8'),context);
+(async()=>{
+ await $('refreshValues').onclick();assert.equal(products.length,1);assert.equal(products[0].price,80);assert.equal(products[0].value_history[0].changes.price.before,100);assert.equal(writes,1);assert.match($('status').textContent,/1 atualizados · 1 variações/);
+ await $('refreshValues').onclick();assert.equal(writes,1);
+ allow=false;await $('refreshValues').onclick();assert.equal(writes,1);assert.match($('status').textContent,/lote/);allow=true;
+ url='https://example.com';await $('refreshValues').onclick();assert.equal(writes,1);assert.match($('status').textContent,/Abra uma página/);url='https://m.shein.com/br/affiliate/items';
+ await $('chosen').onclick();assert.equal(products.length,2);assert.equal(products[0].value_history.length,1);assert.equal(products[1].id,'2');assert.equal(writes,2);
+ console.log('OK: existing-product refresh ignores favorites, never adds new products, preserves link, respects blocking and original collection.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -3,24 +3,33 @@ async function refresh(){const p=await SAE.load();$('count').textContent=p.lengt
 $('affiliate').onclick=()=>chrome.tabs.create({url:'https://m.shein.com/br/affiliate'});
 $('favorites').onclick=()=>chrome.tabs.create({url:'https://m.shein.com/br/affiliate/items'});
 $('manage').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard/index.html')});
-$('chosen').onclick=async()=>{
-  $('chosen').disabled=true;
+async function collectLocal(refreshOnly=false){
+  $('chosen').disabled=true;$('refreshValues').disabled=true;
   $('status').textContent='Lendo produtos da página…';
   try {
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
     if(!tab?.url || !/^https:\/\/m\.shein\.com\/br\/affiliate(?:[/?#]|$)/.test(tab.url)) throw new Error('Abra uma página do painel de afiliados antes de coletar.');
     const [{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:collectShein});
     if(result.error) throw new Error(result.error);
-    const items=result.products.filter(p=>!$('only').checked || p.chosen===true);
-    if(!items.length) throw new Error('Nenhum produto '+($('only').checked?'marcado ':'')+'encontrado. Aguarde a lista carregar ou confira o filtro.');
+    const items=result.products.filter(p=>refreshOnly||!$('only').checked || p.chosen===true);
+    if(!items.length) throw new Error('Nenhum produto '+(!refreshOnly&&$('only').checked?'marcado ':'')+'encontrado. Aguarde a lista carregar ou confira o filtro.');
     await navigator.locks.request(Batch.lock,{ifAvailable:true},async lock=>{
       if(!lock)throw new Error('Há um lote em processamento. Aguarde ou interrompa pelo painel.');
-      const old=await SAE.load(), merged=SAE.merge(old,items);
+      const old=await SAE.load();
+      if(refreshOnly){
+        const result=SAE.refreshValues(old,items);
+        if(result.updated)await SAE.save(result.products);
+        $('status').textContent=result.matched+' cadastrados encontrados · '+result.updated+' atualizados · '+result.variations+' variações registradas'+(result.stale?' · '+result.stale+' capturas antigas ignoradas':'')+'.';
+        return;
+      }
+      const merged=SAE.merge(old,items);
       await SAE.save(merged);await refresh();
       $('status').textContent=items.length+' encontrados · '+(merged.length-old.length)+' novos'+(result.skipped?' · '+result.skipped+' cards incompletos':'')+'.';
     });
-  } catch(e){$('status').textContent=e.message;} finally{$('chosen').disabled=false;}
-};
+  } catch(e){$('status').textContent=e.message;} finally{$('chosen').disabled=false;$('refreshValues').disabled=false;}
+}
+$('chosen').onclick=()=>collectLocal();
+$('refreshValues').onclick=()=>collectLocal(true);
 refresh();
 
 // A coleta tradicional permanece independente do garimpo.

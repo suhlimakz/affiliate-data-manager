@@ -7,13 +7,60 @@ const SAE = (() => {
     return clean;
   };
   const save = async products => chrome.storage.local.set({[key]:products.map(normalizeLink)});
-  function merge(old, incoming) {
+  const variationFields=['price','commission','extra_commission'];
+  const variationLimit=30;
+  const validAmount=n=>Number.isFinite(n)&&n>=0;
+  // Only comparable, known values count as variations. New products establish a baseline.
+  function withVariations(prior,next,source,at){
+    const changes={};
+    for(const field of variationFields){
+      const before=prior?.[field],after=next[field];
+      if(validAmount(before)&&validAmount(after)&&before!==after)changes[field]={before,after};
+    }
+    const history=Array.isArray(prior?.value_history)?prior.value_history:[];
+    const result={...next};delete result.value_history;
+    if(Object.keys(changes).length)result.value_history=[{at,source,changes},...history].slice(0,variationLimit);
+    else if(history.length)result.value_history=history;
+    return result;
+  }
+  function observedValues(prior,incoming){
+    const stale=Number.isFinite(Date.parse(prior?.collected_at))&&Number.isFinite(Date.parse(incoming.collected_at))&&Date.parse(incoming.collected_at)<Date.parse(prior.collected_at);
+    const values={};
+    for(const field of variationFields){
+      if(stale||!validAmount(incoming[field])){
+        if(prior&&Object.hasOwn(prior,field))values[field]=prior[field];
+        else if(Object.hasOwn(incoming,field))values[field]=null;
+      }else values[field]=incoming[field];
+    }
+    return {values,stale};
+  }
+  function merge(old, incoming, now=new Date().toISOString()) {
     const map = new Map(old.map(p => [p.id,p]));
     for(const p of incoming) {
       const prior = map.get(p.id);
-      map.set(p.id,{...prior,...p,affiliate_url:prior?.affiliate_url || p.affiliate_url || '', promotional_text:prior?.promotional_text || p.promotional_text || '',category:prior?.category ?? p.category ?? '', tags:tags(prior?.tags ?? p.tags), status:status(prior?.status ?? p.status), updated_at:new Date().toISOString()});
+      const {values,stale}=observedValues(prior,p);
+      const next={...prior,...p,...values,affiliate_url:prior?.affiliate_url || p.affiliate_url || '', promotional_text:prior?.promotional_text || p.promotional_text || '',category:prior?.category ?? p.category ?? '', tags:tags(prior?.tags ?? p.tags), status:status(prior?.status ?? p.status), updated_at:now};
+      if(stale)next.collected_at=prior.collected_at;
+      map.set(p.id,withVariations(prior,next,'capture',now));
     }
     return [...map.values()].map(normalizeLink);
+  }
+  // Explicit refresh: never add products, request links or edit classification.
+  function refreshValues(items,incoming,now=new Date().toISOString()){
+    const byId=new Map(incoming.map(p=>[String(p.id),p]));
+    let matched=0,updated=0,variations=0,stale=0;
+    const products=items.map(prior=>{
+      const observation=byId.get(String(prior.id));if(!observation)return prior;
+      matched++;
+      const result=observedValues(prior,observation);
+      if(result.stale){stale++;return prior;}
+      const fields=variationFields.filter(k=>validAmount(result.values[k])&&result.values[k]!==prior[k]);
+      if(!fields.length)return prior;
+      updated++;variations+=fields.filter(k=>validAmount(prior[k])).length;
+      return withVariations(prior,{...prior,...Object.fromEntries(fields.map(k=>[k,result.values[k]])),updated_at:now,
+        ...(Number.isFinite(Date.parse(observation.collected_at))?{collected_at:observation.collected_at}:{})},'capture',now);
+    });
+    return {products,matched,updated,variations,stale};
   }
   function parseShare(raw) {
     const urls = [...new Set((String(raw ?? "").match(/https:\/\/onelink\.shein\.com\/[^\s<>"'\u200b-\u200f\u202a-\u202e\u2060\ufeff]+/gi) || []).map(u=>u.replace(/[),.;!]+$/g,"")))];
@@ -123,9 +170,9 @@ const SAE = (() => {
       if(!Number.isFinite(n)||n<0||n>max)throw new Error('Informe um valor válido para '+label+'.');
       return n;
     };
-    return {...p,name,price:number('price','preço'),discount:number('discount','desconto',100),
+    return withVariations(p,{...p,name,price:number('price','preço'),discount:number('discount','desconto',100),
       commission:number('commission','comissão'),extra_commission:number('extra_commission','comissão extra'),
-      category:String(fields.category??'').trim(),tags:tags(fields.tags),status:status(fields.status),updated_at:now};
+      category:String(fields.category??'').trim(),tags:tags(fields.tags),status:status(fields.status),updated_at:now},'manual',now);
   }
   const exportHistoryKey='sae_export_history_v1',exportLock='sae-export-history',historyLimit=100;
   const emptyExportHistory=()=>({events:[],index:[]});
@@ -212,6 +259,6 @@ const SAE = (() => {
     for(const row of table.rows)lines.push(row.map(quote).join(sep));
     return (cfg.bom?'\uFEFF':'')+lines.join('\r\n');
   };
-  return {loadExportHistory,saveExportHistory,emptyExportHistory,exportHistoryKey,exportLock,exportIndex,exportStatus,filterExports,recordExport,load,save,saveOrganization,bulkEdit,changeCategory,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
+  return {variationFields,variationLimit,refreshValues,loadExportHistory,saveExportHistory,emptyExportHistory,exportHistoryKey,exportLock,exportIndex,exportStatus,filterExports,recordExport,load,save,saveOrganization,bulkEdit,changeCategory,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
 })();
 if (typeof module !== 'undefined') module.exports = SAE;

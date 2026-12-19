@@ -15,6 +15,20 @@ const Backup=(()=>{
  const timestamp=v=>str(v,64)&&Number.isFinite(Date.parse(v));
  const id=v=>str(v,30)&&/^\d+$/.test(v);
  const arrays=(v,max,label)=>{valid(Array.isArray(v)&&v.length<=max,label+' inválido ou excede o limite.');return v;};
+ function valueHistory(value){
+  return arrays(value,S.variationLimit,'Histórico de valores').map(e=>{
+   valid(object(e)&&timestamp(e.at)&&['capture','manual'].includes(e.source)&&object(e.changes),'Variação inválida.');
+   const fields=Object.keys(e.changes);
+   valid(fields.length>0&&fields.every(k=>S.variationFields.includes(k)),'Campo de variação inválido.');
+   const changes={};
+   for(const k of S.variationFields)if(Object.hasOwn(e.changes,k)){
+    const c=e.changes[k];
+    valid(object(c)&&[c.before,c.after].every(n=>Number.isFinite(n)&&n>=0)&&c.before!==c.after,'Valores de variação inválidos.');
+    changes[k]={before:c.before,after:c.after};
+   }
+   return {at:e.at,source:e.source,changes};
+  });
+ }
  function products(value){
   const seen=new Set();
   return arrays(value,100000,'Lista de produtos').map(p=>{
@@ -32,6 +46,7 @@ const Backup=(()=>{
    if(Object.hasOwn(p,'chosen')){valid(p.chosen===null||typeof p.chosen==='boolean','Estado inválido.');out.chosen=p.chosen;}
    if(Object.hasOwn(p,'tags')){valid(str(p.tags)||Array.isArray(p.tags)&&p.tags.every(t=>str(t,1000)),'Tags inválidas.');out.tags=S.tags(p.tags);}
    if(Object.hasOwn(p,'status')){valid(Object.hasOwn(S.statuses,p.status),'Status inválido.');out.status=p.status;}
+   if(Object.hasOwn(p,'value_history'))out.value_history=valueHistory(p.value_history);
    return out;
   });
  }
@@ -66,7 +81,7 @@ const Backup=(()=>{
   return data({[productKey]:raw[productKey]??[],[S.categoryKey]:raw[S.categoryKey]??[],[S.csvKey]:raw[S.csvKey]??S.defaultCsvSettings(),[S.exportHistoryKey]:raw[S.exportHistoryKey]??S.emptyExportHistory(),[F.key]:raw[F.key]??[],[targetKey]:raw[targetKey]??50,[stayKey]:raw[stayKey]??false});
  }
  function create(raw,at=new Date().toISOString()){
-  return {format,schema,version:'1.9.0',createdAt:at,data:fromStorage(raw)};
+  return {format,schema,version:'1.11.0',createdAt:at,data:fromStorage(raw)};
  }
  function parse(text){
   valid(typeof text==='string'&&new TextEncoder().encode(text).length<=maxBytes,'Arquivo de backup muito grande.');
@@ -94,7 +109,13 @@ const Backup=(()=>{
   if(mode==='settings')return {...current,[S.categoryKey]:S.categories([...current[S.categoryKey],...incoming[S.categoryKey]],current[productKey]),[S.csvKey]:incoming[S.csvKey],[F.key]:incoming[F.key],[targetKey]:incoming[targetKey],[stayKey]:incoming[stayKey]};
   valid(mode==='merge','Modo de restauração inválido.');
   const items=new Map(current[productKey].map(p=>[p.id,p]));
-  for(const p of incoming[productKey])if(!items.has(p.id))items.set(p.id,p);
+  for(const p of incoming[productKey]){
+   if(!items.has(p.id)){items.set(p.id,p);continue;}
+   const local=items.get(p.id);
+   if(!p.value_history?.length)continue;
+   const unique=new Map([...(p.value_history||[]),...(local.value_history||[])].map(e=>[JSON.stringify(e),e]));
+   items.set(p.id,{...local,value_history:[...unique.values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,S.variationLimit)});
+  }
   const profiles=[...current[F.key]],byId=new Set(profiles.map(p=>p.id)),byName=new Set(profiles.map(p=>S.fold(p.name)));
   for(const p of incoming[F.key])if(!byId.has(p.id)&&!byName.has(S.fold(p.name))){profiles.push(p);byId.add(p.id);byName.add(S.fold(p.name));}
   const out={...current,[productKey]:[...items.values()],[S.categoryKey]:S.categories([...current[S.categoryKey],...incoming[S.categoryKey]],[...items.values()]),[F.key]:profiles,[S.exportHistoryKey]:mergeHistory(current[S.exportHistoryKey],incoming[S.exportHistoryKey])};

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHEIN Affiliate Exporter | Variações</title><link rel="stylesheet" href="../src/style.css"><link rel="stylesheet" href="../analytics/analytics.css"><link rel="stylesheet" href="variations.css"></head>
+<body class="analytics variations">
+<header><div class="logo">SAE</div><div><strong>SHEIN Affiliate Exporter</strong><small>Histórico de variações</small></div><nav><a href="../dashboard/index.html">Meus produtos</a><a href="../analytics/index.html">Dashboard</a></nav></header>
+<main>
+<div class="analytics-heading"><div><h1>Variações de preço e comissão</h1><p class="hint">Compare os valores armazenados a partir das coletas e edições efetuadas desde a v1.11.0.</p></div><button id="refresh">Atualizar visualização</button></div>
+<div class="variation-guide"><strong>Como atualizar os valores?</strong><p>Abra uma pesquisa no painel de afiliados SHEIN, carregue os produtos e clique em <b>Atualizar produtos cadastrados</b> no menu da extensão. A captura atualiza apenas os IDs já salvos. Nenhuma consulta automática é realizada.</p></div>
+<p id="feedback" role="status">Carregando histórico...</p>
+<div id="content" hidden>
+<div class="analytics-filters variation-filters">
+<label>Buscar<input id="query" type="search" placeholder="Nome, ID, categoria ou tag"></label>
+<label>Tipo de alteração<select id="type"><option value="all">Todas</option><option value="price:down">Queda de preço</option><option value="price:up">Aumento de preço</option><option value="commission:up">Aumento de comissão base</option><option value="commission:down">Queda de comissão base</option><option value="extra_commission:up">Aumento de comissão extra</option><option value="extra_commission:down">Queda de comissão extra</option></select></label>
+<label>Origem<select id="source"><option value="all">Todas</option><option value="capture">Coleta SHEIN</option><option value="manual">Edição manual</option></select></label>
+<label>Período<select id="period"><option value="all">Todo o histórico</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></label>
+<button id="clear">Limpar filtros</button>
+<label class="choice latest"><input type="checkbox" id="latest" checked> Somente a última alteração de cada campo por produto</label>
+</div>
+<div class="metric-grid variation-metrics">
+<article><small>Variações encontradas</small><strong id="count">0</strong><p id="products"></p></article>
+<article><small>Quedas de preço</small><strong id="priceDrops">0</strong><p>Nos registros exibidos</p></article>
+<article><small>Aumentos de comissão</small><strong id="commissionIncreases">0</strong><p>Base ou extra, nos registros exibidos</p></article>
+</div>
+<section class="panel"><h2>Histórico registrado</h2><p class="hint">O valor novo é o registrado na data indicada. O valor atual é o último valor salvo, que pode ter mudado desde então. As comissões são estimativas.</p>
+<div class="analytics-table" tabindex="0" role="region" aria-label="Histórico de variações"><table><thead><tr><th>Data e origem</th><th>Produto</th><th>Campo</th><th>Valor anterior</th><th>Valor novo</th><th>Variação</th><th>Valor salvo atual</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty" class="hint" hidden>Nenhuma variação para os filtros escolhidos. Uma primeira coleta estabelece a referência; somente alterações entre valores conhecidos geram registros.</p>
+<div class="variation-pagination"><button id="prev">Anterior</button><span id="page" role="status"></span><button id="next">Próxima</button></div>
+</section>
+<p class="hint">Até 30 registros de alteração por produto salvo. Excluir um produto exclui seu histórico. O backup JSON inclui as variações; o CSV de produtos permanece inalterado.</p>
+</div></main>
+<footer>Dados locais · v1.11.0</footer>
+<script src="../src/core.js"></script><script src="../src/variations.js"></script><script src="variations.js"></script></body></html>

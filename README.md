@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.10.0
+# SHEIN Affiliate Exporter — v1.11.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,7 +24,7 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.10.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.11.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
@@ -119,6 +119,16 @@ O backup não é criptografado: guarde-o em local seguro. Ele não inclui arquiv
 - Veja a distribuição de status e exportações, agrupamento por categoria e os dez produtos com maior comissão base conhecida. Os números refletem o recorte selecionado, inclusive os produtos arquivados quando não há filtro de publicação.
 - Os dados se atualizam quando a coleção, categorias ou histórico mudam. O dashboard não altera registros, não captura novas informações da SHEIN e não informa vendas, cliques ou ganhos realizados. Não há novas permissões nem integração Google.
 
+## Histórico de variações (v1.11.0)
+
+1. Abra o painel de afiliados SHEIN e carregue os produtos desejados. No popup, clique em **Atualizar produtos cadastrados**. Sem depender do filtro de favoritos, compara os IDs visíveis com a coleção local e atualiza apenas preço, comissão base e comissão extra conhecidos, sem inserir itens, gerar links ou alterar categorias/status.
+2. Abra **Histórico de variações** pelo popup ou gerenciador. Consulte quedas/aumentos, valores anterior, novo e salvo atual, diferença absoluta e percentual (quando a referência é positiva).
+3. Use busca, tipo, origem e período. Por padrão, mostra apenas a última alteração de cada campo por produto, antes de aplicar os filtros; desmarque para consultar todos os registros disponíveis. As contagens refletem os registros filtrados, não vendas.
+4. Coleta tradicional e edição manual também registram alterações comparáveis, com origem indicada. Uma primeira coleta ou a passagem de valor desconhecido para conhecido não gera variação. Uma coleta com campo desconhecido não substitui o último valor conhecido; observações mais antigas que a última coleta registrada não atualizam os três valores monitorados. A atualização dedicada não altera produtos sem mudança de valor.
+5. São conservados até 30 eventos por produto. Produtos excluídos perdem seu histórico. O backup JSON inclui esse campo; na mesclagem, mantém valores locais e combina eventos distintos até o limite. Backups anteriores são aceitos; versões antigas da extensão podem descartar o novo campo ao importar. O CSV mantém as colunas anteriores.
+
+Não há monitoramento automático de preços, acesso a vendas ou alerta externo. Valores indicados são os últimos coletados ou editados; podem estar desatualizados ou depender de condições comerciais. Para confirmar uma oferta, consulte a SHEIN.
+
 ## Dados
 
 ID interno observado no atributo beatingHeart, nome, preço, desconto, comissão anunciada, extra, quantidade de avaliações (texto), imagem, estado do coração, origem e data da coleta. Link e texto promocional são incluídos quando obtidos pelo botão Ganhe ou fornecidos manualmente; categoria opcional.
@@ -127,7 +137,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.10.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.11.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -137,6 +147,8 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Testes de variações: `node tests/variations.test.cjs`, `node tests/variations-ui.test.cjs` e `node tests/refresh-values-popup.test.cjs`.
 
 Testes do dashboard: `node tests/analytics.test.cjs` e `node tests/analytics-ui.test.cjs`.
 

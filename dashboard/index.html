@@ -14,7 +14,7 @@
 <label>Ordenar<select id="sort"><option value="recent">Coleta mais recente</option><option value="updated">Última atualização</option><option value="price">Menor preço</option><option value="commission">Maior comissão</option></select></label>
 <button id="clearFilters" type="button">Limpar filtros</button>
 </div>
-<div class="toolbar org-actions"><span id="resultCount" class="hint"></span><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
+<div class="toolbar org-actions"><span id="resultCount" class="hint"></span><button id="configureCsv" type="button">Configurar CSV</button><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
 <p id="feedback" role="status"></p>
 <div class="table-wrap"><table><thead><tr><th><input id="all" aria-label="Selecionar todos os resultados" type="checkbox"></th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Extra</th><th>Link de afiliado / edição</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualizado em</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto.</div></div>
 </main>
@@ -33,5 +33,23 @@
 <p id="error" role="alert"></p><div class="actions"><button id="cancel" type="button">Cancelar</button><button id="save" class="primary" type="submit">Salvar</button></div>
 </form></dialog>
 <dialog id="categoryEditor" class="org-dialog"><h2>Nova categoria</h2><form id="categoryForm"><label for="categoryName">Nome da categoria</label><input id="categoryName" type="text" required placeholder="Ex.: Moda fitness"><p id="categoryError" role="alert"></p><div class="actions"><button type="button" id="categoryCancel">Cancelar</button><button type="submit" class="primary" id="categorySave">Criar categoria</button></div></form></dialog>
-<script src="../src/core.js"></script><script src="../src/batch.js"></script><script src="dashboard.js"></script>
+<dialog id="csvDialog" class="org-dialog csv-dialog" aria-labelledby="csvTitle">
+<h2 id="csvTitle">Configurar exportação CSV</h2>
+<p class="hint">Escolha as colunas, personalize os cabeçalhos e ajuste a ordem. A configuração será usada nas próximas exportações.</p>
+<div class="csv-options">
+<label>Separador<select id="csvDelimiter"><option value=";">Ponto e vírgula (;)</option><option value=",">Vírgula (,)</option><option value="tab">Tabulação</option></select></label>
+<label>Decimal dos valores<select id="csvDecimal"><option value=".">Ponto (49.90)</option><option value=",">Vírgula (49,90)</option></select></label>
+<label class="csv-check"><input id="csvHeader" type="checkbox"> Incluir cabeçalho</label>
+<label class="csv-check"><input id="csvBom" type="checkbox"> UTF-8 com BOM (Excel)</label>
+</div>
+<div class="csv-column-heading"><h3>Colunas</h3><div><button id="csvSelectAll" type="button">Marcar todas</button> <button id="csvSelectNone" type="button">Desmarcar todas</button></div></div>
+<div class="csv-column-labels" aria-hidden="true"><span>Exportar / Campo</span><span>Cabeçalho no CSV</span><span>Ordem</span></div>
+<div id="csvColumns" class="csv-columns"></div>
+<p id="csvCount" class="hint" role="status"></p>
+<h3>Prévia do CSV</h3><p id="csvPreviewHint" class="hint"></p>
+<div id="csvPreviewWrap" class="csv-preview-wrap" tabindex="0" role="region" aria-label="Prévia do CSV"><table id="csvPreview" aria-label="Prévia dos dados exportados"></table></div>
+<p id="csvError" role="alert"></p>
+<div class="csv-footer"><button id="csvReset" type="button">Restaurar padrão</button><div class="actions"><button id="csvCancel" type="button">Cancelar</button><button id="csvSave" class="primary" type="button">Salvar configuração</button></div></div>
+</dialog>
+<script src="../src/core.js"></script><script src="../src/batch.js"></script><script src="dashboard.js"></script><script src="csv-settings.js"></script>
 </body></html>

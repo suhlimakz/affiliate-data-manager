@@ -30,5 +30,15 @@ function collectShein() {
       source:location.pathname, collected_at:new Date().toISOString()
     });
   }
-  return {products, skipped};
+  // Read only a visible search field; the popup also checks URL search parameters.
+  let searchTerm='';
+  if(typeof document.querySelector==='function'){
+    for(const field of document.querySelectorAll('input')){
+      const hint=[field.type,field.placeholder,field.name,field.id,field.getAttribute('aria-label')].join(' ');
+      if(['search','text'].includes(field.type)&&(field.type==='search'||/search|pesquis|busc|procur|keyword/i.test(hint))&&field.getClientRects().length&&field.value?.trim()){
+        searchTerm=field.value.trim().slice(0,200);break;
+      }
+    }
+  }
+  return {products, skipped, searchTerm};
 }

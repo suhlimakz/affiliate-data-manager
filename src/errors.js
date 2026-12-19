@@ -1,6 +1,9 @@
 // Tradução apenas para apresentação. O erro técnico original permanece no lote.
 const BatchErrors=(()=>{
  const rules=[
+  [/tempo esgotado ao observar|nenhuma resposta correspondente|observação foi perdida|não foi possível observar|não confirmou a geração|resposta sem link comissionado/i,
+   'A captura em segundo plano não conseguiu identificar o link correspondente ao produto.',
+   'Confira se o produto permanece carregado, deixe a aba SHEIN em segundo plano e tente novamente. Se persistir, selecione Área de transferência no garimpo e repita as falhas.'],
   [/document is not focused|document.*not focused|lost focus/i,
    'A aba da SHEIN perdeu o foco durante a captura.',
    'Mantenha a aba da SHEIN e o navegador ativos durante o processamento e tente novamente.'],

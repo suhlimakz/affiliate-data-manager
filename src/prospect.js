@@ -1,6 +1,6 @@
 // Módulo de garimpo: independente da coleção principal.
 const Prospect = (() => {
-  const key = 'mm_prospect_v1';
+  const key = 'mm_prospect_v1', captureKey='sae_capture_scope_v1', captureLock='sae-prospect-capture';
   const defaults = {limit:50, minPrice:null,maxPrice:null,minCommission:null,minRate:null,minDiscount:null,extraOnly:false,ignoreChosen:true,ignoreZero:true,sort:'commission',query:''};
   const load = async () => (await chrome.storage.local.get(key))[key] || [];
   const save = async items => chrome.storage.local.set({[key]:items});
@@ -11,6 +11,41 @@ const Prospect = (() => {
     const map=new Map(previous.map(p=>[p.id,p]));
     for(const p of incoming)if(map.has(p.id)||map.size<limit)map.set(p.id,p);
     return [...map.values()];
+  }
+  // The capture goal applies to one search, not to the entire saved preview history.
+  function searchSignature(url,term='',tabId='') {
+    const u=new URL(url);
+    const normalize=s=>String(s??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+    const params=[...u.searchParams].filter(([k])=>/^(?:q|query|keyword|keywords|search|search_?words?|search_?keyword|search_?key|search_?term|search_?text|search_?str|word|kw|goods_?name|product_?name|cat_?id|category_?id|category)$/i.test(k)).map(([k,v])=>[k.toLowerCase(),normalize(v)]).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]));
+    return JSON.stringify([String(tabId),u.pathname,normalize(term),params]);
+  }
+  const currentItems=(items,scope)=>{
+    if(!scope||!Array.isArray(scope.ids))return items;
+    const byId=new Map(items.map(p=>[String(p.id),p]));
+    return scope.ids.map(id=>byId.get(String(id))).filter(Boolean);
+  };
+  function captureSearch(previous,scope,incoming,limit,signature,force=false) {
+    const changed=force||!scope||scope.signature!==signature;
+    const current=changed?[]:currentItems(previous,scope);
+    const accepted=mergeLimited(current,incoming,limit);
+    const items=merge(previous,accepted);
+    // Keep earlier captures available for retry, without silently evicting products.
+    if(items.length>10000)throw new Error('Limite total do garimpo atingido (10.000 produtos). Salve os desejados e use Limpar garimpo antes de continuar.');
+    const nextScope={signature,generation:(scope?.generation||0)+(changed?1:0),ids:accepted.map(p=>String(p.id))};
+    return {items,scope:nextScope,current:accepted,added:accepted.length-current.length,changed};
+  }
+  const loadScope=async()=> (await chrome.storage.local.get(captureKey))[captureKey]||null;
+  const loadCapture=async()=>{const data=await chrome.storage.local.get([key,captureKey]);return {items:data[key]||[],scope:data[captureKey]||null};};
+  async function capture(incoming,limit,signature,force=false){
+    return navigator.locks.request(captureLock,async()=>{
+      const {items:previous,scope}=await loadCapture();
+      const result=captureSearch(previous,scope,incoming,limit,signature,force);
+      await chrome.storage.local.set({[key]:result.items,[captureKey]:result.scope});
+      return result;
+    });
+  }
+  async function clear(){
+    await navigator.locks.request(captureLock,async()=>chrome.storage.local.set({[key]:[],[captureKey]:null}));
   }
   const rate = p => Number.isFinite(p.price) && p.price>0 && Number.isFinite(p.commission) ? 100*p.commission/p.price : null;
   const normalize = s => String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -36,6 +71,6 @@ const Prospect = (() => {
     });
     return {total:eligible.length,items:eligible.slice(0,f.limit)};
   }
-  return {key,defaults,load,save,merge,mergeLimited,rate,filter};
+  return {key,captureKey,defaults,load,save,merge,mergeLimited,searchSignature,currentItems,captureSearch,loadScope,loadCapture,capture,clear,rate,filter};
 })();
 if(typeof module!=='undefined')module.exports=Prospect;

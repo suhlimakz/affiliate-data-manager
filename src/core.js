@@ -66,15 +66,60 @@ const SAE = (() => {
       commission:number('commission','comissão'),extra_commission:number('extra_commission','comissão extra'),
       category:String(fields.category??'').trim(),tags:tags(fields.tags),status:status(fields.status),updated_at:now};
   }
-  const columns=['id','name','price','discount','commission','extra_commission','reviews','image_url','affiliate_url','promotional_text','category','chosen','source','collected_at','store','tags','status','updated_at'];
-  const csv = items => {
-    const quote = v => {
-      let s = String(v ?? '');
-      if (/^[\s]*[=+@-]/.test(s) && typeof v !== 'number') s="'"+s;
-      return '"'+s.replaceAll('"','""')+'"';
-    };
-    return '\uFEFF'+[columns.join(';'),...items.map(normalizeLink).map(p=>columns.map(k=>quote(k==='store'?'SHEIN':k==='tags'?tags(p.tags).join(', '):k==='status'?status(p.status):k==='updated_at'?updatedAt(p):p[k])).join(';'))].join('\r\n');
+  const columns=Object.freeze(['id','name','price','discount','commission','extra_commission','reviews','image_url','affiliate_url','promotional_text','category','chosen','source','collected_at','store','tags','status','updated_at']);
+  const csvLabels=Object.freeze({id:'ID do produto',name:'Nome do produto',price:'Preço',discount:'Desconto (%)',commission:'Comissão',extra_commission:'Comissão extra',reviews:'Avaliações',image_url:'URL da imagem',affiliate_url:'Link comissionado (URL limpa)',promotional_text:'Texto promocional completo',category:'Categoria',chosen:'Escolhido na SHEIN',source:'Origem',collected_at:'Data da coleta',store:'Loja',tags:'Tags',status:'Status de publicação',updated_at:'Última atualização'});
+  const csvKey='sae_csv_settings_v1';
+  const defaultCsvSettings=()=>({columns:columns.map(key=>({key,header:key,enabled:true})),delimiter:';',decimal:'.',includeHeader:true,bom:true});
+  // Validate stored/draft settings, allowing only known columns and supported formats.
+  function validateCsvSettings(settings) {
+    if(!settings||!Array.isArray(settings.columns))throw new Error('Configuração de CSV inválida.');
+    const seen=new Set(), headers=new Set(), normalized=[];
+    for(const c of settings.columns){
+      if(!c||!columns.includes(c.key)||seen.has(c.key))throw new Error('A lista de colunas contém campos inválidos ou repetidos.');
+      seen.add(c.key);
+      const header=String(c.header??'').trim(), enabled=c.enabled===true;
+      if(enabled && settings.includeHeader!==false){
+        if(!header)throw new Error('Informe o cabeçalho de cada coluna selecionada.');
+        if(headers.has(fold(header)))throw new Error('Os cabeçalhos das colunas selecionadas devem ser diferentes.');
+        headers.add(fold(header));
+      }
+      normalized.push({key:c.key,header,enabled});
+    }
+    if(!normalized.some(c=>c.enabled))throw new Error('Selecione pelo menos uma coluna para exportar.');
+    // Keep every supported field available for later reactivation.
+    for(const key of columns)if(!seen.has(key))normalized.push({key,header:key,enabled:false});
+    const delimiter=[';',',','\t'].includes(settings.delimiter)?settings.delimiter:';';
+    return {columns:normalized,delimiter,decimal:settings.decimal===','?',':'.',includeHeader:settings.includeHeader!==false,bom:settings.bom!==false};
+  }
+  const loadCsvSettings=async()=>{
+    const value=(await chrome.storage.local.get(csvKey))[csvKey];
+    if(value==null)return defaultCsvSettings();
+    try{return validateCsvSettings(value);}catch{return defaultCsvSettings();}
   };
-  return {load,save,merge,parseShare,csv,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct};
+  const saveCsvSettings=async settings=>chrome.storage.local.set({[csvKey]:validateCsvSettings(settings)});
+  const csvTable = (items, settings=defaultCsvSettings()) => {
+    const cfg=validateCsvSettings(settings), active=cfg.columns.filter(c=>c.enabled);
+    const safe=v=>{
+      let s=String(v??'');
+      if (/^[\s]*[=+@-]/.test(s) && typeof v !== 'number')s="'"+s;
+      return s;
+    };
+    const value=(p,k)=>{
+      const v=k==='store'?'SHEIN':k==='tags'?tags(p.tags).join(', '):k==='status'?status(p.status):k==='updated_at'?updatedAt(p):p[k];
+      if(cfg.decimal===','&&typeof v==='number'&&['price','discount','commission','extra_commission'].includes(k))return String(v).replace('.',',');
+      return safe(v);
+    };
+    return {headers:cfg.includeHeader?active.map(c=>safe(c.header)):[],rows:items.map(normalizeLink).map(p=>active.map(c=>value(p,c.key))),columnCount:active.length};
+  };
+  const csv = (items, settings=defaultCsvSettings()) => {
+    const cfg=validateCsvSettings(settings), sep=cfg.delimiter, table=csvTable(items,cfg);
+    const quote=s=>'"'+s.replaceAll('"','""')+'"';
+    const header=s=>s.includes(sep)||/["\r\n]/.test(s)?quote(s):s;
+    const lines=[];
+    if(cfg.includeHeader)lines.push(table.headers.map(header).join(sep));
+    for(const row of table.rows)lines.push(row.map(quote).join(sep));
+    return (cfg.bom?'\uFEFF':'')+lines.join('\r\n');
+  };
+  return {load,save,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
 })();
 if (typeof module !== 'undefined') module.exports = SAE;

@@ -13,17 +13,20 @@ $('chosen').onclick=async()=>{
     if(result.error) throw new Error(result.error);
     const items=result.products.filter(p=>!$('only').checked || p.chosen===true);
     if(!items.length) throw new Error('Nenhum produto '+($('only').checked?'marcado ':'')+'encontrado. Aguarde a lista carregar ou confira o filtro.');
-    const old=await SAE.load(), merged=SAE.merge(old,items);
-    await SAE.save(merged); await refresh();
-    $('status').textContent=items.length+' encontrados · '+(merged.length-old.length)+' novos'+(result.skipped?' · '+result.skipped+' cards incompletos':'')+'.';
+    await navigator.locks.request(Batch.lock,{ifAvailable:true},async lock=>{
+      if(!lock)throw new Error('Há um lote em processamento. Aguarde ou interrompa pelo painel.');
+      const old=await SAE.load(), merged=SAE.merge(old,items);
+      await SAE.save(merged);await refresh();
+      $('status').textContent=items.length+' encontrados · '+(merged.length-old.length)+' novos'+(result.skipped?' · '+result.skipped+' cards incompletos':'')+'.';
+    });
   } catch(e){$('status').textContent=e.message;} finally{$('chosen').disabled=false;}
 };
 refresh();
 
 // A coleta tradicional permanece independente do garimpo.
 $('prospectOpen').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('garimpo/index.html')});
-$('prospectCapture').onclick=async()=>{
-  $('prospectCapture').disabled=true;
+async function captureProspect(force=false){
+  $('prospectCapture').disabled=true;$('prospectNew').disabled=true;
   $('status').textContent='Capturando produtos do garimpo…';
   try {
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
@@ -31,19 +34,20 @@ $('prospectCapture').onclick=async()=>{
     const [{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:collectShein});
     if(!result||result.error)throw new Error(result?.error||'Não foi possível ler a página.');
     if(!result.products.length)throw new Error('Nenhum produto encontrado. Aguarde o carregamento.');
-    const previous=await Prospect.load();
     const target=Number($('target').value);
-    const merged=Prospect.mergeLimited(previous,result.products.map(p=>({...p,source_tab_id:tab.id})),target);
-    await Prospect.save(merged);
-    $('status').textContent=result.products.length+' encontrados · '+(merged.length-previous.length)+' novos no garimpo.';
+    const signature=Prospect.searchSignature(tab.url,result.searchTerm,tab.id);
+    const captured=await Prospect.capture(result.products.map(p=>({...p,source_tab_id:tab.id})),target,signature,force);
+    $('status').textContent=(captured.changed?'Nova pesquisa · ':'')+result.products.length+' encontrados · '+captured.added+' novos na pesquisa.'+(captured.current.length>=target?' Meta atingida. Para outra busca, use Capturar nova pesquisa se necessário.':'');
     await chrome.storage.local.set({sae_capture_target:target,sae_capture_stay:$('stay').checked});
     await showCapture();
     if(!$('stay').checked)await chrome.tabs.create({url:chrome.runtime.getURL('garimpo/index.html')});
-  }catch(e){$('status').textContent=e.message;}finally{$('prospectCapture').disabled=false;}
-};
+  }catch(e){$('status').textContent=e.message;}finally{$('prospectCapture').disabled=false;$('prospectNew').disabled=false;}
+}
+$('prospectCapture').onclick=()=>captureProspect(false);
+$('prospectNew').onclick=()=>captureProspect(true);
 
 let displayedJob=null;
-async function showCapture(){const products=await Prospect.load();const target=Number($('target').value);$('captureProgress').textContent=products.length+' / '+(target||'—')+' capturados'+(target>0&&products.length>=target?' · meta atingida':'');}
+async function showCapture(){const {items,scope}=await Prospect.loadCapture(),products=Prospect.currentItems(items,scope);const target=Number($('target').value);$('captureProgress').textContent=products.length+' / '+(target||'—')+' nesta pesquisa'+(target>0&&products.length>=target?' · meta atingida':'');}
 async function showBatch(){
  displayedJob=await Batch.load();const c=Batch.counts(displayedJob);
  const held=navigator.locks&&(await navigator.locks.query()).held.some(l=>l.name===Batch.lock);
@@ -51,12 +55,19 @@ async function showBatch(){
  $('batchPanel').classList.toggle('hidden',!displayedJob);
  if(!displayedJob)return;
  const stopRequested=active&&await Batch.stopped(displayedJob.id);
- $('batchSummary').textContent=(active?(stopRequested?'Interrupção solicitada':'Processando'):(displayedJob.status==='finished'?'Concluído':'Interrompido'))+' · '+(c.success+c.failed)+'/'+c.total+' · '+c.success+' com link · '+c.failed+' falhas';
+ $('batchSummary').textContent=(active?(stopRequested?'Interrupção solicitada':displayedJob.waitingFor?(displayedJob.mode==='network'?'Pausado — mude para outra aba':'Pausado — volte à aba SHEIN'):(displayedJob.mode==='network'?'Processando em segundo plano':'Processando')):(displayedJob.status==='finished'?'Concluído':'Interrompido'))+' · '+(c.success+c.failed)+'/'+c.total+' · '+c.success+' com link · '+c.failed+' falhas';
  $('batchProgress').max=Math.max(c.total,1);$('batchProgress').value=c.success+c.failed;
  $('stopBatch').disabled=!active||stopRequested;
+ $('resumeSource').classList.toggle('hidden',!active||!displayedJob.waitingFor||stopRequested||displayedJob.mode==='network');
 }
 $('target').oninput=showCapture;
 $('viewBatch').onclick=async()=>{const tabs=await chrome.tabs.query({});const t=tabs.find(t=>t.url===chrome.runtime.getURL('garimpo/index.html'));if(t){await chrome.windows.update(t.windowId,{focused:true});await chrome.tabs.update(t.id,{active:true});}else await chrome.tabs.create({url:chrome.runtime.getURL('garimpo/index.html')});};
+$('resumeSource').onclick=async()=>{
+ try{const job=await Batch.load();if(!job?.waitingFor)return;const tab=await chrome.tabs.get(job.waitingFor);if(!/^https:\/\/m\.shein\.com\/br\/affiliate(?:[/?#]|$)/.test(tab.url||''))throw new Error('Aba de origem indisponível.');await chrome.windows.update(tab.windowId,{focused:true});await chrome.tabs.update(tab.id,{active:true});}
+ catch(e){$('status').textContent=e.message;}
+};
 $('stopBatch').onclick=async()=>{if(displayedJob?.status==='running'){await Batch.requestStop(displayedJob.id);await showBatch();}};
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes[Batch.key]||changes[Batch.stopKey]))showBatch().catch(e=>$('status').textContent=e.message);});
 (async()=>{const settings=await chrome.storage.local.get(['sae_capture_target','sae_capture_stay']);$('target').value=settings.sae_capture_target??50;$('stay').checked=settings.sae_capture_stay??false;await showCapture();await showBatch();})().catch(e=>$('status').textContent=e.message);
+
+chrome.runtime.sendMessage({type:'sae-refresh-badge'}).catch(()=>{});

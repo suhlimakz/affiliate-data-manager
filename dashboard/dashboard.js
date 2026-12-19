@@ -120,6 +120,13 @@ $('remove').onclick=async()=>{
  const ids=new Set(selected);
  try{await mutate(async()=>{const latest=await SAE.load();await SAE.saveCategories(await SAE.loadCategories(latest));await SAE.save(latest.filter(p=>!ids.has(p.id)));});selected.clear();$('feedback').textContent='Produtos selecionados excluídos.';await reload();}catch(e){$('feedback').textContent=e.message;}
 };
-$('export').onclick=()=>{const list=products.filter(p=>selected.has(p.id));if(!list.length)return;const url=URL.createObjectURL(new Blob([SAE.csv(list)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='shein-affiliate-exporter-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('feedback').textContent=list.length+' produtos exportados.';};
+$('export').onclick=async()=>{
+ const list=products.filter(p=>selected.has(p.id));if(!list.length||busy)return;
+ try{
+  const settings=await SAE.loadCsvSettings(), url=URL.createObjectURL(new Blob([SAE.csv(list,settings)],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='shein-affiliate-exporter-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('feedback').textContent=list.length+' produtos exportados · '+settings.columns.filter(c=>c.enabled).length+' colunas.';
+ }catch(e){$('feedback').textContent='Não foi possível exportar o CSV: '+e.message;}
+};
 async function reload(){const rev=++revision;try{const fresh=await SAE.load(),cats=await SAE.loadCategories(fresh);if(rev!==revision)return;products=fresh;categoryList=cats;populateCategories();render();}catch(e){$('feedback').textContent='Não foi possível carregar os produtos: '+e.message;}}
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.mm_products_v1||changes[SAE.categoryKey]))reload();});reload();

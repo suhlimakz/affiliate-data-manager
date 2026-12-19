@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.4.0
+# SHEIN Affiliate Exporter — v1.5.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -22,24 +22,32 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 ## Atualização de uma versão anterior
 
-1. Exporte um CSV de backup na versão atual.
+1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.4.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.5.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
 
 1. Pesquise no painel de afiliados SHEIN. Abra a extensão e clique em **Capturar para garimpo**.
-2. Configure a **Meta de produtos acumulados** no popup. Marque **Continuar na pesquisa** para evitar abrir o garimpo a cada captura. Role manualmente e repita a captura: os IDs são acumulados até a meta e os já capturados podem ser atualizados. A meta se aplica à coleção de garimpo, não à coleção principal; se já houver mais que a meta, os anteriores não são apagados. Abra o garimpo quando terminar.
+2. Configure a **Meta por pesquisa** no popup. Marque **Continuar na pesquisa** para evitar abrir o garimpo a cada captura. Role manualmente e repita a captura: os IDs são acumulados até a meta da pesquisa atual. Uma nova busca identificada pelo endereço ou campo de pesquisa inicia outra contagem, mesmo se a meta anterior foi atingida. Se a SHEIN trocar os resultados sem expor a busca, clique em **Capturar nova pesquisa**. No garimpo, a prévia mostra **Pesquisa atual** por padrão; selecione **Todas as capturas** para acessar os itens anteriores. Os IDs anteriores permanecem disponíveis para retentativas; a coleção principal não muda. O limite global é de 10.000 IDs capturados ou a cota de armazenamento do Chrome.
 3. Defina filtros por nome/ID, preço, comissão em R$, percentual estimado, desconto e comissão extra. Por padrão são exibidos até 50 produtos não escolhidos com comissão positiva, ordenados por maior comissão.
 4. Clique em **Aplicar filtros**, marque os itens ou use **Selecionar exibidos**, depois **Salvar selecionados**. Isso tenta obter o link pelo botão Ganhe na aba de origem e grava os produtos com link na coleção local. Mantenha a pesquisa aberta e os cards carregados. Falhas são informadas e podem ser repetidas.
-5. Acompanhe o progresso por produto no garimpo ou no popup da extensão. **Interromper** encerra após o produto em curso, conservando os links já salvos; o último lote permanece no armazenamento local. **Tentar novamente falhas e pendentes** processa somente os itens não concluídos do último lote. Recapture os cards ausentes antes de repetir; o botão Ganhe continua dependendo de o card estar no HTML da aba original. Evite trocar de aba ou usar a área de transferência durante a obtenção do link.
+5. Acompanhe o progresso por produto no garimpo ou no popup da extensão. **Interromper** encerra após o produto em curso, conservando os links já salvos; o último lote permanece no armazenamento local. **Tentar novamente falhas e pendentes** processa somente os itens não concluídos do último lote. Recapture os cards ausentes antes de repetir; o botão Ganhe continua dependendo de o card estar no HTML da aba original. Escolha o modo de captura antes de salvar. O ícone indica a quantidade pendente (verde enquanto processa, âmbar enquanto aguarda a aba apropriada). A extensão não troca automaticamente de aba. Veja as opções abaixo.
 6. O produto é identificado como já cadastrado ou com link na tabela. **Ocultar produtos já com link** remove os produtos concluídos da prévia.
 7. Em **Meus produtos locais**, você pode cadastrar os links e exportar o CSV como antes.
 8. **Limpar garimpo** limpa somente a área de prévia. Não apaga a coleção local.
 9. O percentual é estimado: comissão anunciada dividida pelo preço, sem comissão extra. Produtos sem valores conhecidos são excluídos dos filtros ativos; para incluir comissões desconhecidas, desligue o filtro correspondente.
 
-A extensão solicita clipboardRead e acesso a m.shein.com para obter links durante o salvamento; mantém a mesma chave de armazenamento da coleção principal. Nenhuma configuração de conta ou favorito da SHEIN é modificada.
+### Modos de captura
+
+- **Segundo plano (experimental)**: o lote é executado pelo service worker, não pela tela do garimpo. A aba SHEIN de origem precisa permanecer aberta, com os produtos carregados, em uma aba inativa. Após iniciar, pode fechar o garimpo e acompanhar pelo ícone. Ao voltar à aba SHEIN de origem, o lote aguarda que ela fique oculta novamente. Não precisa manter DevTools aberto.
+- O modo experimental observa temporariamente a resposta da ação Ganhe no próprio contexto da página, sem reproduzir a requisição. Só aceita o link associado ao ID do produto selecionado. Não acessa o clipboard nem armazena dados de autenticação. Se a página não disponibilizar a resposta dessa forma, o item falha; não há repetição automática do clique.
+- **Área de transferência**: método anterior preservado, com garimpo aberto e SHEIN em foco. Se navegar para outra aba, ele pausa. Use **Voltar à aba SHEIN** ou retorne manualmente. É possível alternar o modo antes de repetir falhas e pendentes.
+- No modo segundo plano, o link limpo é salvo; a resposta não contém o texto promocional completo, então essa coluna pode ficar vazia quando não existe texto anterior. A própria SHEIN ainda pode tentar copiar o texto ao receber a resposta. Evite usar a área de transferência até confirmar como ela se comporta em segundo plano.
+- O progresso é persistido; se o navegador encerrar ou interromper o service worker, os itens já salvos são preservados e os pendentes podem ser repetidos manualmente. O lote não reinicia sozinho após uma interrupção inesperada.
+
+A extensão mantém clipboardRead para o modo alternativo e acesso a m.shein.com para o salvamento; mantém a mesma chave de armazenamento da coleção principal. Nenhuma configuração de conta ou favorito da SHEIN é modificada.
 
 ## Organização de produtos (v1.4.0)
 
@@ -48,7 +56,18 @@ A extensão solicita clipboardRead e acesso a m.shein.com para obter links duran
 - Os status são **Pendente**, **Publicado** e **Arquivado**. Pendente é o padrão para registros antigos ou novos e é independente da existência de link. Publicado/Arquivado são classificações manuais, sem publicar conteúdo externamente.
 - Combine filtros por categoria, status e link e a busca por nome, ID, categoria ou tag. Use **Limpar filtros** para restaurar a busca, os filtros e a ordenação padrão. A seleção é limitada aos resultados visíveis; exporte ou exclua os itens selecionados.
 - A última atualização registra uma edição ou nova coleta na coleção local (registros anteriores usam a data da coleta, quando disponível). Uma nova coleta pode atualizar nome e valores comerciais, preservando categoria, tags, status e link já registrado.
-- O CSV preserva as colunas existentes na mesma ordem e acrescenta `tags`, `status` (pending/published/archived) e `updated_at` (ISO 8601). O formato de exportação continua fixo; não há configuração personalizada de colunas nesta versão.
+- O CSV preserva as colunas existentes na mesma ordem e acrescenta `tags`, `status` (pending/published/archived) e `updated_at` (ISO 8601). Esse formato completo continua sendo o padrão.
+
+## Exportação CSV personalizada (v1.5.0)
+
+1. Em **Gerenciar produtos**, clique em **Configurar CSV**.
+2. Marque as colunas que deseja exportar. Use as setas para definir a ordem e personalize os nomes dos cabeçalhos. O campo original aparece abaixo do nome.
+3. Se necessário, altere o separador (ponto e vírgula, vírgula ou tabulação), o separador decimal dos valores numéricos, a inclusão do cabeçalho e do BOM UTF-8.
+4. Confira a prévia em tabela de até dois produtos selecionados (ou visíveis quando não há seleção) e clique em **Salvar configuração**. A configuração é persistida localmente e não altera os produtos.
+5. Selecione os produtos e clique em **Exportar selecionados**. A exportação utiliza a última configuração salva.
+6. **Restaurar padrão** recupera todas as 18 colunas, ordem e cabeçalhos originais, ponto e vírgula, decimal com ponto, cabeçalho e BOM. Salve para aplicar. **Cancelar** descarta alterações não salvas.
+
+A coluna de link comissionado continua contendo somente a URL, independentemente do cabeçalho definido. A personalização não altera a captura, a coleção ou a classificação dos produtos. Para backup completo, restaure o padrão antes de exportar. Nenhuma integração com Google Sheets foi adicionada.
 
 ## Dados
 
@@ -58,7 +77,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.4.0 não acrescenta novas permissões. A leitura da área de transferência ocorre durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.5.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -69,4 +88,4 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
 
-Testes adicionais: `node tests/prospect.test.cjs`, `node tests/link-clean.test.cjs`, `node tests/batch.test.cjs`, `node tests/errors.test.cjs`, `node tests/organization.test.cjs` e `node tests/dashboard-categories.test.cjs`. O acompanhamento de lote usa Web Locks para evitar processamentos simultâneos no Chrome. As falhas de captura apresentam motivo e orientação em português; o nome completo e a mensagem original ficam em Detalhes técnicos. A rolagem continua manual e a nova versão deve ser validada no navegador antes da publicação.
+Testes adicionais: `node tests/prospect.test.cjs`, `node tests/link-clean.test.cjs`, `node tests/batch.test.cjs`, `node tests/errors.test.cjs`, `node tests/organization.test.cjs`, `node tests/dashboard-categories.test.cjs`, `node tests/csv-settings.test.cjs`, `node tests/dashboard-csv.test.cjs`, `node tests/batch-focus.test.cjs`, `node tests/badge.test.cjs`, `node tests/network-share.test.cjs`, `node tests/background-batch.test.cjs` e `node tests/search-capture.test.cjs`. O acompanhamento de lote usa Web Locks para evitar processamentos simultâneos no Chrome. As falhas de captura apresentam motivo e orientação em português; o nome completo e a mensagem original ficam em Detalhes técnicos. A rolagem continua manual e a nova versão deve ser validada no navegador antes da publicação.

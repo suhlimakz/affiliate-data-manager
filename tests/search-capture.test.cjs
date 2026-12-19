@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'),P=require('../src/prospect.js');
+const a=P.searchSignature('https://m.shein.com/br/affiliate/search?keyword=body&page=1','Body',3);
+assert.equal(a,P.searchSignature('https://m.shein.com/br/affiliate/search?page=2&keyword=body&ici=track',' body ',3));
+const b=P.searchSignature('https://m.shein.com/br/affiliate/search?keyword=bolsa','Bolsa',3);
+assert.notEqual(a,b);
+assert.notEqual(P.searchSignature('https://m.shein.com/br/affiliate/search','Body',3),P.searchSignature('https://m.shein.com/br/affiliate/search','Bolsa',3));
+const item=(id,name='Produto')=>({id:String(id),name});
+const initial=[item(1),item(2)];
+let r=P.captureSearch(initial,null,[item(1),item(3)],2,a);
+assert.deepEqual(r.current.map(p=>p.id),['1','3']);assert.equal(r.items.length,3);
+r=P.captureSearch(r.items,r.scope,[item(4)],2,a);
+assert.equal(r.added,0);assert.equal(r.current.length,2);
+r=P.captureSearch(r.items,r.scope,[item(5,'Bolsa'),item(6,'Bolsa'),item(7)],2,b);
+assert.equal(r.changed,true);assert.equal(r.added,2);assert.deepEqual(P.currentItems(r.items,r.scope).map(p=>p.id),['5','6']);assert.equal(r.items.length,5);
+r=P.captureSearch(r.items,r.scope,[item(8),item(9)],2,b,true);
+assert.deepEqual(P.currentItems(r.items,r.scope).map(p=>p.id),['8','9']);assert.equal(r.items.length,7);
+r=P.captureSearch(r.items,r.scope,[item(8,'Atualizado'),item(10)],3,b);
+assert.equal(r.current[0].name,'Atualizado');assert.equal(r.added,1);assert.equal(r.items.length,8);
+assert.throws(()=>P.captureSearch([],null,[item(1)],0,b),/Meta/);
+let state={mm_prospect_v1:initial,mm_products_v1:[{id:'100',name:'Coleção',affiliate_url:'https://onelink.shein.com/64/example'}]};
+global.chrome={storage:{local:{get:async keys=>Object.fromEntries([keys].flat().map(key=>[key,structuredClone(state[key])])),set:async obj=>{state={...state,...structuredClone(obj)};}}}};
+// Node may expose a read-only navigator global.
+Object.defineProperty(global,'navigator',{value:{locks:{request:async(_key,fn)=>fn()}},configurable:true});
+(async()=>{
+ const saved=await P.capture([item(5),item(6)],2,b);
+ assert.equal(saved.current.length,2);assert.equal((await P.load()).length,4);
+ assert.deepEqual(P.currentItems((await P.loadCapture()).items,(await P.loadCapture()).scope).map(p=>p.id),['5','6']);
+ await P.clear();assert.deepEqual(await P.load(),[]);assert.equal(await P.loadScope(),null);assert.equal(state.mm_products_v1.length,1);
+ console.log('OK: mudança de pesquisa, meta independente, nova pesquisa manual, histórico, deduplicação e coleção principal intacta.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

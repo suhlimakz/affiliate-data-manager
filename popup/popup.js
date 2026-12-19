@@ -38,7 +38,7 @@ async function captureProspect(force=false){
     const signature=Prospect.searchSignature(tab.url,result.searchTerm,tab.id);
     const captured=await Prospect.capture(result.products.map(p=>({...p,source_tab_id:tab.id})),target,signature,force);
     $('status').textContent=(captured.changed?'Nova pesquisa · ':'')+result.products.length+' encontrados · '+captured.added+' novos na pesquisa.'+(captured.current.length>=target?' Meta atingida. Para outra busca, use Capturar nova pesquisa se necessário.':'');
-    await chrome.storage.local.set({sae_capture_target:target,sae_capture_stay:$('stay').checked});
+    await navigator.locks.request('sae-backup-preferences',{},()=>chrome.storage.local.set({sae_capture_target:target,sae_capture_stay:$('stay').checked}));
     await showCapture();
     if(!$('stay').checked)await chrome.tabs.create({url:chrome.runtime.getURL('garimpo/index.html')});
   }catch(e){$('status').textContent=e.message;}finally{$('prospectCapture').disabled=false;$('prospectNew').disabled=false;}

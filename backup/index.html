@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHEIN Affiliate Exporter | Backup</title><link rel="stylesheet" href="../src/style.css"><link rel="stylesheet" href="backup.css"></head>
+<body class="dashboard"><header><div class="logo">SAE</div><div><strong>SHEIN Affiliate Exporter</strong><small>Backup e restauração</small></div></header><main class="backup-main">
+<div class="section-heading"><h1>Gerenciar backup</h1><a class="button-link" href="../dashboard/index.html">Voltar aos produtos</a></div>
+<section><h2>Exportar backup</h2><p>Salve sua coleção, categorias, tags, preferências de CSV e captura, perfis de filtros e histórico de exportações em um arquivo JSON.</p><p class="hint">O arquivo contém links comissionados e dados de trabalho. Guarde-o em local seguro. Capturas temporárias, lotes, abas e credenciais não são incluídos.</p><button id="downloadBackup" class="primary">Baixar backup JSON</button><p id="downloadStatus" role="status" class="hint"></p></section>
+<section><h2>Restaurar backup</h2><label for="backupFile">Arquivo JSON da extensão</label><input id="backupFile" type="file" accept=".json,application/json"><p id="fileStatus" role="status" class="hint"></p>
+<div id="restorePanel" hidden><h3>Dados encontrados</h3><div id="backupSummary" class="backup-summary"></div>
+<label for="restoreMode">Modo de restauração</label><select id="restoreMode"><option value="merge">Mesclar — preservar dados atuais</option><option value="replace">Substituir — trocar dados permanentes</option><option value="settings">Somente configurações — manter produtos e histórico</option></select>
+<p id="modeHint" class="hint"></p><button id="refreshPreview" type="button" hidden>Atualizar prévia</button>
+<div id="confirmPanel" hidden><h3>Resultado previsto</h3><div id="resultSummary" class="backup-summary"></div>
+<p id="safetyHint" class="hint"></p><div class="restore-actions"><button id="restore" class="primary" type="button" disabled>Restaurar dados</button><button id="prepareRestore" type="button">Baixar backup de segurança (opcional)</button></div>
+<div id="safetyPanel" hidden><label class="choice"><input id="safetyConfirmed" type="checkbox"> Confirmei que o backup de segurança foi salvo.</label></div></div>
+</div><p id="restoreStatus" role="status" class="hint"></p></section>
+</main><script src="../src/core.js"></script><script src="../src/prospect.js"></script><script src="../src/filter-profiles.js"></script><script src="../src/batch.js"></script><script src="../src/backup.js"></script><script src="backup-ui.js"></script></body></html>

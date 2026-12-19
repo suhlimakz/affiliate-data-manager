@@ -76,7 +76,7 @@ $('csvSave').onclick=async()=>{
  try{
   const settings=SAE.validateCsvSettings(csvDraft);
   csvSaving=true;$('csvSave').disabled=true;
-  await SAE.saveCsvSettings(settings);
+  await navigator.locks.request('sae-backup-preferences',{},()=>SAE.saveCsvSettings(settings));
   $('csvDialog').close();$('feedback').textContent='Configuração de CSV salva · '+settings.columns.filter(c=>c.enabled).length+' colunas.';
  }catch(e){$('csvError').textContent=e.message;}
  finally{csvSaving=false;$('csvSave').disabled=false;}

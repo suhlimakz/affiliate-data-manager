@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.8.0
+# SHEIN Affiliate Exporter — v1.9.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,7 +24,7 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.8.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.9.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
@@ -100,6 +100,17 @@ A coluna de link comissionado continua contendo somente a URL, independentemente
 - **Limpar histórico e marcações** exige confirmação, elimina todos os registros locais e não altera arquivos baixados, produtos ou status de publicação.
 - Exportações anteriores à v1.8.0 não são conhecidas. A extensão não confirma a gravação no disco: se cancelar o download na interface do navegador, o registro pode permanecer. Se a gravação do histórico falhar depois do download solicitado, será mostrado um aviso. A exportação não implica publicação ou sincronização com o Google.
 
+## Backup e restauração (v1.9.0)
+
+1. Abra **Gerenciar produtos > Gerenciar backup** e clique em **Baixar backup JSON**. O arquivo contém a coleção permanente (inclusive links comissionados e texto promocional), categorias, tags, status, configuração CSV, perfis de filtros, histórico de exportação e preferências de meta/continuação da captura.
+2. Escolha um arquivo JSON gerado pela extensão. A prévia é lida localmente e não altera os dados. Arquivos incompatíveis, registros inválidos, IDs repetidos e arquivos acima de 12 MiB são recusados.
+3. Escolha **Mesclar** (padrão): mantém produtos atuais quando o ID coincide; combina categorias e perfis sem duplicar nomes/IDs, mantém preferências locais já configuradas e importa as ausentes. Combina registros de exportação distintos. Para contagens antigas não detalhadas, conserva a maior contagem conhecida ou a quantidade de registros distintos conhecidos, o que for maior, sem somar contagens possivelmente sobrepostas.
+4. Ou escolha **Substituir**: substitui exclusivamente os dados permanentes incluídos no arquivo; registros atuais ausentes serão removidos. **Somente configurações** restaura CSV, perfis e preferências de captura do backup, substituindo as preferências atuais, e combina categorias atuais e importadas sem duplicar. Não grava nem altera produtos ou histórico de exportações.
+5. A prévia do resultado é calculada automaticamente ao selecionar o arquivo ou alterar o modo. Em **Mesclar** ou **Somente configurações**, clique em **Restaurar dados/configurações** e confirme; o backup de segurança é opcional. Em **Substituir**, clique primeiro em **Baixar backup de segurança**, confirme que ele foi realmente salvo no computador, marque a caixa e restaure. Se os dados mudarem após a prévia ou houver operação protegida em andamento, use **Atualizar prévia** e tente novamente. No modo Substituir, um novo backup de segurança será necessário.
+6. Depois, volte ao gerenciador. Os dados permanentes são gravados juntos em uma operação de armazenamento local. A capacidade de armazenamento do navegador continua aplicável.
+
+O backup não é criptografado: guarde-o em local seguro. Ele não inclui arquivos CSV já baixados, credenciais, cookies, IDs de abas, histórico temporário de capturas do garimpo ou estado dos lotes. Esses dados temporários não são modificados pela restauração, e não se deve retomar lotes antigos sem conferir os produtos. A extensão solicita o download, mas não consegue confirmar a gravação em disco. Não há envio externo nem novas permissões.
+
 ## Dados
 
 ID interno observado no atributo beatingHeart, nome, preço, desconto, comissão anunciada, extra, quantidade de avaliações (texto), imagem, estado do coração, origem e data da coleta. Link e texto promocional são incluídos quando obtidos pelo botão Ganhe ou fornecidos manualmente; categoria opcional.
@@ -108,7 +119,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.8.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.9.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -118,6 +129,8 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Testes de backup: `node tests/backup.test.cjs` e `node tests/backup-ui.test.cjs`.
 
 Testes do histórico: `node tests/export-history.test.cjs` e `node tests/dashboard-export-history.test.cjs`.
 

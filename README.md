@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.5.0
+# SHEIN Affiliate Exporter — v1.6.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,7 +24,7 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.5.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.6.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
@@ -58,6 +58,18 @@ A extensão mantém clipboardRead para o modo alternativo e acesso a m.shein.com
 - A última atualização registra uma edição ou nova coleta na coleção local (registros anteriores usam a data da coleta, quando disponível). Uma nova coleta pode atualizar nome e valores comerciais, preservando categoria, tags, status e link já registrado.
 - O CSV preserva as colunas existentes na mesma ordem e acrescenta `tags`, `status` (pending/published/archived) e `updated_at` (ISO 8601). Esse formato completo continua sendo o padrão.
 
+## Edição em massa e gerenciamento de categorias (v1.6.0)
+
+1. Abra **Gerenciar produtos**. Use os filtros e marque os produtos que deseja alterar (ou o checkbox do cabeçalho para selecionar todos os resultados visíveis).
+2. Clique em **Editar selecionados**. O contador informa quantos produtos serão afetados.
+3. Escolha as alterações: manter, remover, atribuir ou criar categoria; adicionar/remover tags separadas por vírgulas; alterar o status de publicação. Campos não preenchidos e opções **Manter atual** não modificam seus dados.
+4. Clique em **Aplicar alterações**. O gerenciador informa quantos produtos foram efetivamente atualizados. Nome, preço, comissão, imagem, links e texto promocional são preservados. Tags já existentes não são duplicadas; a mesma tag não pode ser adicionada e removida na mesma operação.
+5. Em **Gerenciar categorias**, selecione uma categoria, consulte a quantidade de produtos associados e renomeie ou exclua. Renomear atualiza todos os produtos associados, inclusive fora do filtro atual. Excluir exige confirmação e deixa os produtos sem categoria, sem apagar nenhum deles. Nomes equivalentes (ignorando caixa e acentuação) não podem gerar duplicações.
+
+A edição usa a seleção registrada ao abrir a janela e os dados mais recentes no momento de salvar, sob o bloqueio de processamento já utilizado pela extensão. As operações só atualizam a data de modificação dos produtos que mudaram. Caso um produto da seleção seja excluído em outra aba, a operação é interrompida para evitar alterações parciais inesperadas.
+
+A integração com o Google foi adiada. Esta versão não inclui Apps Script, OAuth, Google Picker, credenciais nem novas permissões. Se instalou uma versão de diagnóstico, substitua os arquivos da instalação com esta versão mantendo o caminho original; remova os arquivos exclusivos dos diagnósticos não utilizados (pasta `google` ou `google-sheets`, arquivos `src/sheets.js` e `dashboard/sheets-settings.js`, se existirem). Não é necessário desinstalar a extensão.
+
 ## Exportação CSV personalizada (v1.5.0)
 
 1. Em **Gerenciar produtos**, clique em **Configurar CSV**.
@@ -77,7 +89,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.5.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.6.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -87,5 +99,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Testes de edição em massa: `node tests/bulk-edit.test.cjs` e `node tests/dashboard-bulk.test.cjs`.
 
 Testes adicionais: `node tests/prospect.test.cjs`, `node tests/link-clean.test.cjs`, `node tests/batch.test.cjs`, `node tests/errors.test.cjs`, `node tests/organization.test.cjs`, `node tests/dashboard-categories.test.cjs`, `node tests/csv-settings.test.cjs`, `node tests/dashboard-csv.test.cjs`, `node tests/batch-focus.test.cjs`, `node tests/badge.test.cjs`, `node tests/network-share.test.cjs`, `node tests/background-batch.test.cjs` e `node tests/search-capture.test.cjs`. O acompanhamento de lote usa Web Locks para evitar processamentos simultâneos no Chrome. As falhas de captura apresentam motivo e orientação em português; o nome completo e a mensagem original ficam em Detalhes técnicos. A rolagem continua manual e a nova versão deve ser validada no navegador antes da publicação.

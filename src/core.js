@@ -45,6 +45,67 @@ const SAE = (() => {
   const categories=(saved,items)=>uniqueLabels([...(Array.isArray(saved)?saved:[]),...items.map(p=>p.category)]).sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const loadCategories=async items=>categories((await chrome.storage.local.get(categoryKey))[categoryKey],items);
   const saveCategories=async list=>chrome.storage.local.set({[categoryKey]:uniqueLabels(list)});
+  // Save products and the category index in one storage write under the existing batch lock.
+  const saveOrganization=async (items,list)=>chrome.storage.local.set({[key]:items.map(normalizeLink),[categoryKey]:categories(list,items)});
+  function categoryLabel(raw){
+    const label=String(raw??'').trim();
+    if(!label||!fold(label))throw new Error('Informe o nome da categoria.');
+    if(label.length>100)throw new Error('O nome da categoria deve ter até 100 caracteres.');
+    return label;
+  }
+  function bulkEdit(items,saved,ids,fields,now=new Date().toISOString()){
+    const chosen=new Set(ids);
+    if(!chosen.size)throw new Error('Selecione pelo menos um produto.');
+    if([...chosen].some(id=>!items.some(p=>p.id===id)))throw new Error('Um produto selecionado não existe mais. Feche e selecione novamente.');
+    let list=categories(saved,items),category=null;
+    if(fields.categoryAction==='clear')category='';
+    else if(fields.categoryAction==='assign'){
+      const found=list.find(c=>fold(c)===fold(fields.category));
+      if(!found)throw new Error('Categoria não encontrada. Confirme a seleção novamente.');
+      category=found;
+    }else if(fields.categoryAction==='new'){
+      const label=categoryLabel(fields.category);
+      category=list.find(c=>fold(c)===fold(label))||label;
+      if(!list.includes(category))list=[...list,category];
+    }else if(fields.categoryAction!=='keep')throw new Error('Ação de categoria inválida.');
+    const add=tags(fields.addTags),remove=tags(fields.removeTags),removeKeys=new Set(remove.map(fold));
+    if(add.some(t=>removeKeys.has(fold(t))))throw new Error('Uma tag não pode ser adicionada e removida na mesma operação.');
+    const publication=fields.publication;
+    if(publication!=='keep'&&!Object.hasOwn(statuses,publication))throw new Error('Status inválido.');
+    if(category===null&&!add.length&&!remove.length&&publication==='keep')throw new Error('Escolha pelo menos uma alteração.');
+    let changed=0;
+    const products=items.map(p=>{
+      if(!chosen.has(p.id))return p;
+      const update={};
+      if(category!==null&&String(p.category??'')!==category)update.category=category;
+      if(add.length||remove.length){
+        const before=tags(p.tags),after=tags([...before.filter(t=>!removeKeys.has(fold(t))),...add]);
+        if(JSON.stringify(before)!==JSON.stringify(after))update.tags=after;
+      }
+      if(publication!=='keep'&&status(p.status)!==publication)update.status=publication;
+      if(!Object.keys(update).length)return p;
+      changed++;return {...p,...update,updated_at:now};
+    });
+    return {products,categories:categories(list,products),changed,total:chosen.size};
+  }
+  function changeCategory(items,saved,oldName,action,newName,now=new Date().toISOString()){
+    const list=categories(saved,items),prior=list.find(c=>fold(c)===fold(oldName));
+    if(!prior)throw new Error('Categoria não encontrada. Atualize a lista.');
+    let next='';
+    if(action==='rename'){
+      next=categoryLabel(newName);
+      if(list.some(c=>fold(c)!==fold(prior)&&fold(c)===fold(next)))throw new Error('Essa categoria já existe.');
+      if(next===prior)return {products:items,categories:list,changed:0,category:next,noChange:true};
+    }else if(action!=='delete')throw new Error('Ação de categoria inválida.');
+    let changed=0;
+    const products=items.map(p=>{
+      if(fold(p.category)!==fold(prior))return p;
+      changed++;return {...p,category:next,updated_at:now};
+    });
+    const remaining=list.filter(c=>fold(c)!==fold(prior));
+    if(next)remaining.push(next);
+    return {products,categories:categories(remaining,products),changed,category:next,noChange:false};
+  }
   function filterProducts(items,filters={}) {
     const {query='',link='all',category='all',publication='all'}=filters;
     return items.filter(p=>fold([p.name,p.id,p.category,...tags(p.tags)].join(' ')).includes(fold(query))
@@ -120,6 +181,6 @@ const SAE = (() => {
     for(const row of table.rows)lines.push(row.map(quote).join(sep));
     return (cfg.bom?'\uFEFF':'')+lines.join('\r\n');
   };
-  return {load,save,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
+  return {load,save,saveOrganization,bulkEdit,changeCategory,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
 })();
 if (typeof module !== 'undefined') module.exports = SAE;

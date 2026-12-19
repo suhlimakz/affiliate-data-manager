@@ -5,7 +5,7 @@
 <main class="organization">
 <h1>Produtos coletados</h1><p class="hint">Organize seus produtos para divulgação. Para adicionar links manualmente, clique em Ganhe na SHEIN e cole o conteúdo no produto correspondente.</p>
 <div class="stats"><div><b id="total">0</b><small>Produtos</small></div><div><b id="linked">0</b><small>Com link</small></div><div><b id="pending">0</b><small>Sem link</small></div></div>
-<div class="toolbar org-nav"><a class="button-link" href="../garimpo/index.html">Abrir garimpo</a><button id="open">Minhas escolhas ↗</button><button id="newCategory">Nova categoria</button></div>
+<div class="toolbar org-nav"><a class="button-link" href="../garimpo/index.html">Abrir garimpo</a><button id="open">Minhas escolhas ↗</button><button id="newCategory">Nova categoria</button><button id="manageCategories">Gerenciar categorias</button></div>
 <div class="org-filters">
 <label>Buscar<input id="search" placeholder="Nome, ID, categoria ou tag"></label>
 <label>Link<select id="filter"><option value="all">Todos os links</option><option value="pending">Sem link</option><option value="linked">Com link</option></select></label>
@@ -14,7 +14,7 @@
 <label>Ordenar<select id="sort"><option value="recent">Coleta mais recente</option><option value="updated">Última atualização</option><option value="price">Menor preço</option><option value="commission">Maior comissão</option></select></label>
 <button id="clearFilters" type="button">Limpar filtros</button>
 </div>
-<div class="toolbar org-actions"><span id="resultCount" class="hint"></span><button id="configureCsv" type="button">Configurar CSV</button><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
+<div class="toolbar org-actions"><span id="resultCount" class="hint"></span><button id="bulkOpen" type="button" disabled>Editar selecionados (0)</button><button id="configureCsv" type="button">Configurar CSV</button><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
 <p id="feedback" role="status"></p>
 <div class="table-wrap"><table><thead><tr><th><input id="all" aria-label="Selecionar todos os resultados" type="checkbox"></th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Extra</th><th>Link de afiliado / edição</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualizado em</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto.</div></div>
 </main>
@@ -33,6 +33,25 @@
 <p id="error" role="alert"></p><div class="actions"><button id="cancel" type="button">Cancelar</button><button id="save" class="primary" type="submit">Salvar</button></div>
 </form></dialog>
 <dialog id="categoryEditor" class="org-dialog"><h2>Nova categoria</h2><form id="categoryForm"><label for="categoryName">Nome da categoria</label><input id="categoryName" type="text" required placeholder="Ex.: Moda fitness"><p id="categoryError" role="alert"></p><div class="actions"><button type="button" id="categoryCancel">Cancelar</button><button type="submit" class="primary" id="categorySave">Criar categoria</button></div></form></dialog>
+<dialog id="bulkDialog" class="org-dialog bulk-dialog" aria-labelledby="bulkTitle">
+<h2 id="bulkTitle">Editar produtos em massa</h2><p id="bulkCount" class="hint"></p>
+<form id="bulkForm">
+<label for="bulkCategoryAction">Categoria</label><select id="bulkCategoryAction"><option value="keep">Manter atual</option><option value="clear">Remover categoria</option><option value="assign">Atribuir categoria existente</option><option value="new">Criar e atribuir categoria</option></select>
+<div id="bulkCategoryField" class="hidden"><label for="bulkCategory">Categoria existente</label><select id="bulkCategory"></select></div>
+<div id="bulkNewField" class="hidden"><label for="bulkNewCategory">Nome da nova categoria</label><input id="bulkNewCategory" type="text" maxlength="100" placeholder="Ex.: Moda fitness"></div>
+<label for="bulkAddTags">Adicionar tags</label><input id="bulkAddTags" type="text" placeholder="Ex.: promoção, look">
+<label for="bulkRemoveTags">Remover tags</label><input id="bulkRemoveTags" type="text" placeholder="Tags que devem ser removidas">
+<p class="hint">Separe as tags por vírgula. Deixe em branco para não alterar. As demais tags serão mantidas.</p>
+<label for="bulkPublication">Status de publicação</label><select id="bulkPublication"><option value="keep">Manter atual</option><option value="pending">Pendente</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select>
+<p class="hint">Preço, links, nome e demais informações dos produtos não serão alterados.</p>
+<p id="bulkError" role="alert"></p><div class="actions"><button id="bulkCancel" type="button">Cancelar</button><button id="bulkSave" type="submit" class="primary">Aplicar alterações</button></div>
+</form></dialog>
+<dialog id="categoryManager" class="org-dialog bulk-dialog" aria-labelledby="manageTitle">
+<h2 id="manageTitle">Gerenciar categorias</h2><p class="hint">Renomear altera a categoria em todos os produtos associados. Excluir remove apenas a categoria, nunca os produtos.</p>
+<label for="manageCategory">Categoria</label><select id="manageCategory"></select><p id="manageCount" class="hint"></p>
+<form id="renameCategoryForm"><label for="renameCategoryName">Novo nome</label><input id="renameCategoryName" type="text" maxlength="100" required><div class="actions"><button id="deleteCategory" class="danger" type="button">Excluir categoria</button><button id="renameCategory" class="primary" type="submit">Renomear</button></div></form>
+<p id="manageError" role="alert"></p><div class="actions"><button id="manageClose" type="button">Fechar</button></div>
+</dialog>
 <dialog id="csvDialog" class="org-dialog csv-dialog" aria-labelledby="csvTitle">
 <h2 id="csvTitle">Configurar exportação CSV</h2>
 <p class="hint">Escolha as colunas, personalize os cabeçalhos e ajuste a ordem. A configuração será usada nas próximas exportações.</p>

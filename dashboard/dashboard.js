@@ -12,6 +12,7 @@ function populateCategories(){
  category.replaceChildren(option('','Sem categoria'),...categoryList.map(c=>option('cat:'+SAE.fold(c),c)),option('new','+ Criar nova categoria'));
  category.value=[...category.options].some(o=>o.value===previousCategory)?previousCategory:'';
  toggleNewCategory();
+ if($('categoryManager').open)populateCategoryManager();
 }
 function toggleNewCategory(){
  const create=$('category').value==='new';
@@ -42,7 +43,7 @@ function render(){
  }
  updateSelection();
 }
-function updateSelection(){const n=visible.filter(p=>selected.has(p.id)).length;$('all').checked=!!visible.length&&n===visible.length;$('all').indeterminate=n>0&&n<visible.length;$('export').textContent='Exportar selecionados ('+selected.size+')';$('export').disabled=busy||!selected.size;$('remove').disabled=busy||!selected.size;}
+function updateSelection(){const n=visible.filter(p=>selected.has(p.id)).length;$('all').checked=!!visible.length&&n===visible.length;$('all').indeterminate=n>0&&n<visible.length;$('export').textContent='Exportar selecionados ('+selected.size+')';$('export').disabled=busy||!selected.size;$('remove').disabled=busy||!selected.size;$('bulkOpen').disabled=busy||!selected.size;$('bulkOpen').textContent='Editar selecionados ('+selected.size+')';}
 function edit(id){
  const p=products.find(x=>x.id===id);if(!p||busy)return;
  editing=id;editSnapshot=JSON.stringify(p);$('productId').textContent='ID '+p.id;$('productName').value=p.name||'';
@@ -51,11 +52,11 @@ function edit(id){
 }
 async function mutate(fn){
  if(busy)return;
- busy=true;$('save').disabled=true;$('categorySave').disabled=true;updateSelection();
+ busy=true;$('save').disabled=true;$('categorySave').disabled=true;$('bulkSave').disabled=true;$('renameCategory').disabled=true;$('deleteCategory').disabled=true;updateSelection();
  try{
   if(!navigator.locks)throw new Error('Atualize o Chrome para salvar com segurança.');
   await navigator.locks.request(Batch.lock,{ifAvailable:true},async lock=>{if(!lock)throw new Error('Há um processamento em andamento. Aguarde o término do lote e tente novamente.');await fn();});
- }finally{busy=false;$('save').disabled=false;$('categorySave').disabled=false;updateSelection();}
+ }finally{busy=false;$('save').disabled=false;$('categorySave').disabled=false;$('bulkSave').disabled=false;updateSelection();if($('categoryManager').open)updateCategoryManager(false);}
 }
 function canonicalCategory(value,list){return list.find(c=>SAE.fold(c)===SAE.fold(value))||value.trim();}
 function selectedCategory(list){
@@ -129,4 +130,75 @@ $('export').onclick=async()=>{
  }catch(e){$('feedback').textContent='Não foi possível exportar o CSV: '+e.message;}
 };
 async function reload(){const rev=++revision;try{const fresh=await SAE.load(),cats=await SAE.loadCategories(fresh);if(rev!==revision)return;products=fresh;categoryList=cats;populateCategories();render();}catch(e){$('feedback').textContent='Não foi possível carregar os produtos: '+e.message;}}
+let bulkIds=[];
+function updateBulkCategory(){
+ const action=$('bulkCategoryAction').value;
+ $('bulkCategoryField').classList.toggle('hidden',action!=='assign');$('bulkCategory').disabled=action!=='assign';$('bulkCategory').required=action==='assign';
+ $('bulkNewField').classList.toggle('hidden',action!=='new');$('bulkNewCategory').disabled=action!=='new';$('bulkNewCategory').required=action==='new';
+}
+$('bulkCategoryAction').onchange=updateBulkCategory;
+$('bulkOpen').onclick=()=>{
+ if(busy||!selected.size)return;
+ bulkIds=[...selected];
+ $('bulkCount').textContent=bulkIds.length+' produtos selecionados. Apenas os campos alterados serão atualizados.';
+ $('bulkCategory').replaceChildren(option('','Selecione uma categoria'),...categoryList.map(c=>option(c,c)));
+ $('bulkCategory').value='';$('bulkCategoryAction').value='keep';$('bulkNewCategory').value='';
+ $('bulkAddTags').value='';$('bulkRemoveTags').value='';$('bulkPublication').value='keep';$('bulkError').textContent='';
+ updateBulkCategory();$('bulkDialog').showModal();
+};
+$('bulkCancel').onclick=()=>{if(!busy)$('bulkDialog').close();};
+$('bulkDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+$('bulkForm').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;$('bulkError').textContent='';
+ try{
+  const fields={categoryAction:$('bulkCategoryAction').value,category:$('bulkCategoryAction').value==='new'?$('bulkNewCategory').value:$('bulkCategory').value,addTags:$('bulkAddTags').value,removeTags:$('bulkRemoveTags').value,publication:$('bulkPublication').value};
+  let result;
+  await mutate(async()=>{
+   const latest=await SAE.load(),cats=await SAE.loadCategories(latest);
+   result=SAE.bulkEdit(latest,cats,bulkIds,fields);
+   if(result.changed)await SAE.saveOrganization(result.products,result.categories);
+  });
+  $('bulkDialog').close();$('feedback').textContent=result.changed+' de '+result.total+' produtos atualizados.'+(result.changed<result.total?' Os demais já tinham os valores solicitados.':'');await reload();
+ }catch(e){$('bulkError').textContent=e.message;}
+};
+function updateCategoryManager(resetName=true){
+ const name=$('manageCategory').value;
+ const count=name?products.filter(p=>SAE.fold(p.category)===SAE.fold(name)).length:0;
+ $('manageCount').textContent=name?count+' produto(s) associado(s).':'Nenhuma categoria cadastrada.';
+ if(resetName)$('renameCategoryName').value=name;
+ $('renameCategoryName').disabled=!name||busy;$('renameCategory').disabled=!name||busy;$('deleteCategory').disabled=!name||busy;
+}
+function populateCategoryManager(){
+ const field=$('manageCategory'),prior=field.value;
+ field.replaceChildren(...(categoryList.length?categoryList.map(c=>option(c,c)):[option('','Nenhuma categoria')]));
+ const next=categoryList.find(c=>SAE.fold(c)===SAE.fold(prior))||categoryList[0]||'';
+ field.value=next;updateCategoryManager(next!==prior);
+}
+$('manageCategories').onclick=()=>{
+ if(busy)return;$('manageError').textContent='';$('manageCategory').value='';populateCategoryManager();updateCategoryManager();$('categoryManager').showModal();
+};
+$('manageCategory').onchange=()=>{$('manageError').textContent='';updateCategoryManager();};
+$('manageClose').onclick=()=>{if(!busy)$('categoryManager').close();};
+$('categoryManager').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+async function manageCategoryAction(action){
+ if(busy)return;
+ const oldName=$('manageCategory').value,newName=$('renameCategoryName').value;
+ if(!oldName)return;$('manageError').textContent='';
+ try{
+  let result,cancelled=false;
+  await mutate(async()=>{
+   const latest=await SAE.load(),cats=await SAE.loadCategories(latest);
+   result=SAE.changeCategory(latest,cats,oldName,action,newName);
+   if(action==='delete'&&!confirm('Excluir a categoria "'+oldName+'"? '+result.changed+' produto(s) ficarão sem categoria. Nenhum produto será excluído.')){cancelled=true;return;}
+   if(!result.noChange)await SAE.saveOrganization(result.products,result.categories);
+  });
+  if(cancelled)return;
+  await reload();
+  if(result.category){$('manageCategory').value=result.category;updateCategoryManager();}
+  $('feedback').textContent=result.noChange?'O nome da categoria permanece igual.':(action==='rename'?'Categoria renomeada. ':'Categoria excluída. ')+result.changed+' produto(s) atualizado(s).';
+  $('manageError').textContent=result.noChange?'Nenhuma alteração.':action==='rename'?'Categoria renomeada.':'Categoria excluída. Os produtos foram preservados.';
+ }catch(e){$('manageError').textContent=e.message;}
+}
+$('renameCategoryForm').onsubmit=e=>{e.preventDefault();return manageCategoryAction('rename');};
+$('deleteCategory').onclick=()=>manageCategoryAction('delete');
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.mm_products_v1||changes[SAE.categoryKey]))reload();});reload();

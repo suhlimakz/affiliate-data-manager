@@ -3,6 +3,11 @@
 <main><div class="section-heading"><div><h1>Garimpo de produtos</h1><p class="hint">Capture resultados pela extensão na SHEIN. Filtre e salve os produtos interessantes na sua coleção local.</p></div><div class="actions"><button id="affiliate">Abrir painel SHEIN ↗</button><button id="clear" class="danger">Limpar garimpo</button></div></div>
 <div class="stats"><div><b id="total">0</b><small>Capturados</small></div><div><b id="eligible">0</b><small>Elegíveis</small></div><div><b id="showing">0</b><small>Exibidos</small></div></div>
 <form id="filters" class="filter-panel"><div class="section-heading"><h2>Filtros</h2><button id="reset" type="button">Restaurar padrões</button></div>
+<section class="profile-bar" aria-label="Perfis de filtros">
+<div class="profile-field"><label for="profileSelect">Perfis salvos</label><select id="profileSelect"><option value="">Nenhum perfil selecionado</option></select></div>
+<div class="profile-actions"><button id="profileApply" type="button" disabled>Aplicar perfil</button><button id="profileNew" type="button">Salvar novo perfil</button><button id="profileUpdate" type="button" disabled>Atualizar</button><button id="profileRename" type="button" disabled>Renomear</button><button id="profileDelete" type="button" class="danger" disabled>Excluir</button></div>
+<p id="profileStatus" class="hint" role="status"></p>
+</section>
 <div class="filter-grid">
 <label>Pesquisa<select id="searchScope"><option value="current">Pesquisa atual</option><option value="all">Todas as capturas</option></select></label><label>Buscar nome ou ID<input id="query" type="text" placeholder="Ex.: body preto"></label>
 <label>Quantidade máxima<input id="limit" type="number" min="1" max="10000" step="1" value="50" required></label>
@@ -18,4 +23,7 @@
 <section class="batch-panel hidden" id="batchPanel"><div class="section-heading"><strong>Processamento de links</strong><div class="actions"><button id="resumeSource" class="hidden">Voltar à aba SHEIN</button><button id="stopBatch" class="danger">Interromper</button><button id="retryBatch">Tentar novamente falhas e pendentes</button></div></div><p id="batchSummary" role="status"></p><progress id="batchProgress" value="0" max="1"></progress><ul id="batchErrors"></ul></section><p id="feedback" role="status"></p>
 <div class="table-wrap"><table><thead><tr><th>Seleção</th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>% estimada</th><th>Extra</th><th>Na SHEIN</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto encontrado.</div></div>
 <p class="hint">Salvar selecionados adiciona os dados à sua coleção SHEIN Affiliate Exporter. O salvamento tenta obter o link pelo botão Ganhe na aba de origem; mantenha os produtos carregados. No modo segundo plano, mantenha a aba SHEIN aberta, com os cards carregados, e navegue em outra aba. Pode fechar o garimpo após iniciar. O modo área de transferência exige a aba SHEIN ativa e o garimpo aberto. Não marca corações.</p>
-</main><script src="../src/core.js"></script><script src="../src/prospect.js"></script><script src="../src/batch.js"></script><script src="../src/errors.js"></script><script src="garimpo.js"></script></body></html>
+</main>
+<dialog id="profileDialog" class="org-dialog" aria-labelledby="profileDialogTitle"><h2 id="profileDialogTitle">Salvar perfil</h2>
+<form id="profileForm"><label for="profileName">Nome do perfil</label><input type="text" id="profileName" maxlength="80" required placeholder="Ex.: Maior comissão, até R$ 80"><p id="profileError" role="alert"></p><div class="actions"><button type="button" id="profileCancel">Cancelar</button><button type="submit" class="primary" id="profileSave">Salvar</button></div></form></dialog>
+<script src="../src/core.js"></script><script src="../src/prospect.js"></script><script src="../src/batch.js"></script><script src="../src/errors.js"></script><script src="garimpo.js"></script><script src="../src/filter-profiles.js"></script><script src="profiles-ui.js"></script></body></html>

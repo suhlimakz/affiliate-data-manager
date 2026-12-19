@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.6.0
+# SHEIN Affiliate Exporter — v1.7.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,7 +24,7 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.6.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.7.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
@@ -38,6 +38,15 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 7. Em **Meus produtos locais**, você pode cadastrar os links e exportar o CSV como antes.
 8. **Limpar garimpo** limpa somente a área de prévia. Não apaga a coleção local.
 9. O percentual é estimado: comissão anunciada dividida pelo preço, sem comissão extra. Produtos sem valores conhecidos são excluídos dos filtros ativos; para incluir comissões desconhecidas, desligue o filtro correspondente.
+
+### Perfis de filtros (v1.7.0)
+
+- No garimpo, configure os filtros desejados e clique em **Salvar novo perfil**. Dê um nome como "Comissão alta" ou "Até R$ 80".
+- O perfil guarda os valores do formulário: busca local por nome/ID, quantidade, limites de preço, comissão, percentual estimado, desconto, ordenação e todas as opções de inclusão/ocultação. Ele é salvo localmente (até 100 perfis).
+- Em outra pesquisa, escolha o perfil na lista **Perfis salvos** e clique em **Aplicar perfil**. Os critérios são preenchidos e aplicados imediatamente; a seleção anterior é limpa para não salvar produtos ocultos.
+- **Atualizar** substitui os critérios do perfil selecionado pelos valores atuais do formulário, após confirmação; **Renomear** altera só o nome; **Excluir** remove apenas o perfil, sem alterar a captura ou os filtros atuais.
+- **Restaurar padrões** limpa os filtros e não exclui os perfis. Não há aplicação automática ao iniciar o garimpo. Os perfis não armazenam a pesquisa/aba de origem, escopo de capturas (atual/todas), seleção de produtos, meta de captura ou modo de processamento de links.
+- Nomes equivalentes (ignorando caixa e acentuação) não são duplicados. A gravação tem bloqueio próprio, sem interferir no lote de links.
 
 ### Modos de captura
 
@@ -89,7 +98,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.6.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.7.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -99,6 +108,8 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Testes de perfis: `node tests/filter-profiles.test.cjs` e `node tests/filter-profiles-ui.test.cjs`.
 
 Testes de edição em massa: `node tests/bulk-edit.test.cjs` e `node tests/dashboard-bulk.test.cjs`.
 

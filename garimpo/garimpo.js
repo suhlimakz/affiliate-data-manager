@@ -28,7 +28,7 @@ function render(){
 }
 async function reload(){const capture=await Prospect.loadCapture();if(captureScope?.signature!==capture.scope?.signature||captureScope?.generation!==capture.scope?.generation){$('searchScope').value='current';selected.clear();}products=capture.items;captureScope=capture.scope;const local=await SAE.load();localIds=new Set(local.map(p=>p.id));linkedIds=new Set(local.filter(p=>p.affiliate_url).map(p=>p.id));render();}
 $('filters').onsubmit=event=>{event.preventDefault();try{const f=readForm();Prospect.filter(products,f);applied=f;selected.clear();$('filterError').textContent='';render();}catch(e){$('filterError').textContent=e.message;}};
-$('reset').onclick=()=>{applied={...Prospect.defaults};setForm(applied);selected.clear();$('filterError').textContent='';render();};
+$('reset').onclick=()=>{applied={...Prospect.defaults};setForm(applied);$('hideSaved').checked=false;selected.clear();$('filterError').textContent='';render();};
 $('selectAll').onclick=()=>{const all=visible.every(p=>selected.has(p.id));selected=new Set(all?[]:visible.map(p=>p.id));render();};
 $('affiliate').onclick=()=>chrome.tabs.create({url:'https://m.shein.com/br/affiliate'});
 $('clear').onclick=async()=>{if(!confirm('Limpar apenas os produtos do garimpo? A coleção principal e os corações da SHEIN não mudam.'))return;await Prospect.clear();selected.clear();$('feedback').textContent='Garimpo limpo.';await reload();};

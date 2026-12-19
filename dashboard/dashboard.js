@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+let exportHistory=SAE.emptyExportHistory(), historyIndex=new Map(), historyReady=false, exportBusy=false, historyRevision=0;
 let products=[], categoryList=[], selected=new Set(), editing=null, editSnapshot=null, visible=[], busy=false, revision=0;
 const brl=n=>n==null?'—':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function dateLabel(value){const d=new Date(value);return value&&!isNaN(d)?d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';}
@@ -23,6 +24,7 @@ function toggleNewCategory(){
 function render(){
  $('total').textContent=products.length;$('linked').textContent=products.filter(p=>p.affiliate_url).length;$('pending').textContent=products.filter(p=>!p.affiliate_url).length;
  visible=SAE.filterProducts(products,{query:$('search').value,link:$('filter').value,category:$('categoryFilter').value,publication:$('publicationFilter').value});
+ visible=SAE.filterExports(visible,$('exportFilter').value,historyIndex);
  const sort=$('sort').value;
  visible.sort((a,b)=>sort==='price'?(a.price??Infinity)-(b.price??Infinity):sort==='commission'?(b.commission??-1)-(a.commission??-1):sort==='updated'?String(SAE.updatedAt(b)).localeCompare(String(SAE.updatedAt(a))):String(b.collected_at??'').localeCompare(String(a.collected_at??'')));
  const ids=new Set(visible.map(p=>p.id));selected=new Set([...selected].filter(id=>ids.has(id)));
@@ -39,11 +41,14 @@ function render(){
   cell(tr,p.category||'—');td=cell(tr,'','org-tags');const labels=SAE.tags(p.tags);
   if(!labels.length)td.textContent='—';else for(const tag of labels){const span=document.createElement('span');span.className='tag';span.textContent=tag;td.append(span);}
   td=cell(tr,'');const status=document.createElement('span');status.className='tag publication-'+SAE.status(p.status);status.textContent=SAE.statuses[SAE.status(p.status)];td.append(status);
-  cell(tr,dateLabel(SAE.updatedAt(p)),'org-date');$('rows').append(tr);
+  cell(tr,dateLabel(SAE.updatedAt(p)),'org-date');
+  const history=historyIndex.get(String(p.id)),exp=cell(tr,'','org-date');
+  if(!historyReady)exp.textContent='Indisponível';else if(!history)exp.textContent='Não registrado';else{exp.textContent=dateLabel(history.last);const info=document.createElement('small');info.textContent=SAE.exportStatus(p,historyIndex)==='changed'?'Atualizado após exportação':history.count+' exportação(ões)';exp.append(info);}
+  $('rows').append(tr);
  }
  updateSelection();
 }
-function updateSelection(){const n=visible.filter(p=>selected.has(p.id)).length;$('all').checked=!!visible.length&&n===visible.length;$('all').indeterminate=n>0&&n<visible.length;$('export').textContent='Exportar selecionados ('+selected.size+')';$('export').disabled=busy||!selected.size;$('remove').disabled=busy||!selected.size;$('bulkOpen').disabled=busy||!selected.size;$('bulkOpen').textContent='Editar selecionados ('+selected.size+')';}
+function updateSelection(){const n=visible.filter(p=>selected.has(p.id)).length;$('all').checked=!!visible.length&&n===visible.length;$('all').indeterminate=n>0&&n<visible.length;$('export').textContent='Exportar selecionados ('+selected.size+')';$('export').disabled=busy||exportBusy||!selected.size;$('remove').disabled=busy||!selected.size;$('bulkOpen').disabled=busy||!selected.size;$('bulkOpen').textContent='Editar selecionados ('+selected.size+')';}
 function edit(id){
  const p=products.find(x=>x.id===id);if(!p||busy)return;
  editing=id;editSnapshot=JSON.stringify(p);$('productId').textContent='ID '+p.id;$('productName').value=p.name||'';
@@ -111,9 +116,9 @@ $('categoryForm').onsubmit=async e=>{
  }catch(e){$('categoryError').textContent=e.message;}
 };
 $('all').onchange=()=>{for(const p of visible)$('all').checked?selected.add(p.id):selected.delete(p.id);render();};
-for(const id of ['search','filter','sort','categoryFilter','publicationFilter'])$(id).addEventListener(id==='search'?'input':'change',render);
+for(const id of ['search','filter','sort','categoryFilter','publicationFilter','exportFilter'])$(id).addEventListener(id==='search'?'input':'change',render);
 $('clearFilters').onclick=()=>{
- $('search').value='';$('filter').value='all';$('categoryFilter').value='all';$('publicationFilter').value='all';$('sort').value='recent';render();
+ $('search').value='';$('filter').value='all';$('categoryFilter').value='all';$('publicationFilter').value='all';$('exportFilter').value='all';$('sort').value='recent';render();
 };
 $('open').onclick=()=>chrome.tabs.create({url:'https://m.shein.com/br/affiliate/items'});
 $('remove').onclick=async()=>{
@@ -122,12 +127,54 @@ $('remove').onclick=async()=>{
  try{await mutate(async()=>{const latest=await SAE.load();await SAE.saveCategories(await SAE.loadCategories(latest));await SAE.save(latest.filter(p=>!ids.has(p.id)));});selected.clear();$('feedback').textContent='Produtos selecionados excluídos.';await reload();}catch(e){$('feedback').textContent=e.message;}
 };
 $('export').onclick=async()=>{
- const list=products.filter(p=>selected.has(p.id));if(!list.length||busy)return;
+ const list=products.filter(p=>selected.has(p.id));if(!list.length||busy||exportBusy)return;
+ exportBusy=true;updateSelection();
+ let requested=false;
  try{
-  const settings=await SAE.loadCsvSettings(), url=URL.createObjectURL(new Blob([SAE.csv(list,settings)],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='shein-affiliate-exporter-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('feedback').textContent=list.length+' produtos exportados · '+settings.columns.filter(c=>c.enabled).length+' colunas.';
- }catch(e){$('feedback').textContent='Não foi possível exportar o CSV: '+e.message;}
+  if(!navigator.locks)throw new Error('O navegador não oferece o bloqueio necessário para registrar exportações.');
+  await navigator.locks.request(SAE.exportLock,{},async()=>{
+   const latest=await SAE.loadExportHistory(),index=SAE.exportIndex(latest);
+   const repeated=list.filter(p=>index.has(String(p.id))).length;
+   if(repeated&&!confirm(repeated+' de '+list.length+' produtos já têm exportação registrada. Deseja exportar novamente?'))return;
+   const settings=await SAE.loadCsvSettings(),columns=settings.columns.filter(c=>c.enabled).length;
+   const at=new Date().toISOString(),filename='shein-affiliate-exporter-'+at.replace(/[:.]/g,'-')+'.csv';
+   const state=SAE.recordExport(latest,list,filename,columns,at);
+   const url=URL.createObjectURL(new Blob([SAE.csv(list,settings)],{type:'text/csv;charset=utf-8'}));
+   try{const a=document.createElement('a');a.href=url;a.download=filename;a.click();requested=true;}
+   finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+   await SAE.saveExportHistory(state);
+   $('feedback').textContent=list.length+' produtos · '+columns+' colunas · download solicitado e registrado no histórico.';
+  });
+  await refreshExportHistory();
+ }catch(e){$('feedback').textContent=requested?'Download solicitado, mas não foi possível registrar o histórico: '+e.message:'Não foi possível exportar o CSV: '+e.message;}
+ finally{exportBusy=false;updateSelection();}
+};
+function renderExportHistory(){
+ $('exportHistoryRows').replaceChildren();
+ $('exportHistorySummary').textContent=historyReady?exportHistory.events.length+' exportação(ões) recentes · '+historyIndex.size+' produto(s) com registro.':'Histórico indisponível.';
+ for(const entry of exportHistory.events){
+  const tr=document.createElement('tr');cell(tr,dateLabel(entry.at));cell(tr,entry.filename);
+  const td=cell(tr,String(entry.ids.length));const details=document.createElement('details'),summary=document.createElement('summary'),ids=document.createElement('p');
+  summary.textContent='IDs dos produtos';ids.textContent=entry.ids.join(', ');details.append(summary,ids);td.append(details);
+  cell(tr,String(entry.columns));$('exportHistoryRows').append(tr);
+ }
+ $('exportHistoryClear').disabled=exportBusy||!historyReady||!historyIndex.size;
+}
+async function refreshExportHistory(){
+ const rev=++historyRevision;
+ try{const h=await SAE.loadExportHistory();if(rev!==historyRevision)return;exportHistory=h;historyIndex=SAE.exportIndex(h);historyReady=true;$('exportHistoryError').textContent='';}
+ catch(e){if(rev!==historyRevision)return;historyReady=false;exportHistory=SAE.emptyExportHistory();historyIndex=new Map();$('exportHistoryError').textContent=e.message;}
+ $('exportFilter').disabled=!historyReady;if(!historyReady)$('exportFilter').value='all';
+ render();if($('exportHistoryDialog').open)renderExportHistory();
+}
+$('exportHistoryOpen').onclick=async()=>{await refreshExportHistory();renderExportHistory();$('exportHistoryDialog').showModal();};
+$('exportHistoryClose').onclick=()=>{$('exportHistoryDialog').close();};
+$('exportHistoryClear').onclick=async()=>{
+ if(exportBusy||!historyReady||!historyIndex.size||!confirm('Limpar todos os registros de exportação e as marcações dos produtos? Os produtos, arquivos CSV e status de publicação não serão excluídos.'))return;
+ exportBusy=true;renderExportHistory();updateSelection();
+ try{await navigator.locks.request(SAE.exportLock,{},()=>SAE.saveExportHistory(SAE.emptyExportHistory()));await refreshExportHistory();$('exportHistorySummary').textContent='Histórico e marcações limpos.';}
+ catch(e){$('exportHistoryError').textContent='Não foi possível limpar o histórico: '+e.message;}
+ finally{exportBusy=false;renderExportHistory();updateSelection();}
 };
 async function reload(){const rev=++revision;try{const fresh=await SAE.load(),cats=await SAE.loadCategories(fresh);if(rev!==revision)return;products=fresh;categoryList=cats;populateCategories();render();}catch(e){$('feedback').textContent='Não foi possível carregar os produtos: '+e.message;}}
 let bulkIds=[];
@@ -201,4 +248,4 @@ async function manageCategoryAction(action){
 }
 $('renameCategoryForm').onsubmit=e=>{e.preventDefault();return manageCategoryAction('rename');};
 $('deleteCategory').onclick=()=>manageCategoryAction('delete');
-chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.mm_products_v1||changes[SAE.categoryKey]))reload();});reload();
+chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(changes.mm_products_v1||changes[SAE.categoryKey]))reload();if(area==='local'&&changes[SAE.exportHistoryKey])refreshExportHistory();});reload();refreshExportHistory();

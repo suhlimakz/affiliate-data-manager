@@ -127,6 +127,37 @@ const SAE = (() => {
       commission:number('commission','comissão'),extra_commission:number('extra_commission','comissão extra'),
       category:String(fields.category??'').trim(),tags:tags(fields.tags),status:status(fields.status),updated_at:now};
   }
+  const exportHistoryKey='sae_export_history_v1',exportLock='sae-export-history',historyLimit=100;
+  const emptyExportHistory=()=>({events:[],index:[]});
+  async function loadExportHistory(){
+    const state=(await chrome.storage.local.get(exportHistoryKey))[exportHistoryKey];
+    if(state===undefined)return emptyExportHistory();
+    if(!state||!Array.isArray(state.events)||!Array.isArray(state.index))throw new Error('Histórico de exportações inválido.');
+    return state;
+  }
+  const saveExportHistory=async state=>chrome.storage.local.set({[exportHistoryKey]:state});
+  const exportIndex=state=>new Map(state.index.map(p=>[String(p.id),p]));
+  function exportStatus(p,index){
+    const previous=index.get(String(p.id));if(!previous)return 'never';
+    const changed=Date.parse(updatedAt(p))>Date.parse(previous.last);
+    return changed?'changed':'exported';
+  }
+  function filterExports(items,mode,index){
+    if(!['never','exported','changed'].includes(mode))return items;
+    return items.filter(p=>{const state=exportStatus(p,index);return mode==='exported'?state!=='never':mode===state;});
+  }
+  function recordExport(state,items,filename,columns,at=new Date().toISOString()){
+    const ids=[...new Set(items.map(p=>String(p.id)))];
+    if(!ids.length)throw new Error('Selecione produtos para a exportação.');
+    if(!Number.isInteger(columns)||columns<1||!Number.isFinite(Date.parse(at)))throw new Error('Registro de exportação inválido.');
+    const index=exportIndex(state);
+    for(const id of ids){
+      const prior=index.get(id);
+      index.set(id,{id,last:at,count:(prior?.count||0)+1});
+    }
+    // Keep the last 100 detailed events, but retain the product index for earlier exports.
+    return {events:[{at,filename,columns,ids},...state.events].slice(0,historyLimit),index:[...index.values()]};
+  }
   const columns=Object.freeze(['id','name','price','discount','commission','extra_commission','reviews','image_url','affiliate_url','promotional_text','category','chosen','source','collected_at','store','tags','status','updated_at']);
   const csvLabels=Object.freeze({id:'ID do produto',name:'Nome do produto',price:'Preço',discount:'Desconto (%)',commission:'Comissão',extra_commission:'Comissão extra',reviews:'Avaliações',image_url:'URL da imagem',affiliate_url:'Link comissionado (URL limpa)',promotional_text:'Texto promocional completo',category:'Categoria',chosen:'Escolhido na SHEIN',source:'Origem',collected_at:'Data da coleta',store:'Loja',tags:'Tags',status:'Status de publicação',updated_at:'Última atualização'});
   const csvKey='sae_csv_settings_v1';
@@ -181,6 +212,6 @@ const SAE = (() => {
     for(const row of table.rows)lines.push(row.map(quote).join(sep));
     return (cfg.bom?'\uFEFF':'')+lines.join('\r\n');
   };
-  return {load,save,saveOrganization,bulkEdit,changeCategory,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
+  return {loadExportHistory,saveExportHistory,emptyExportHistory,exportHistoryKey,exportLock,exportIndex,exportStatus,filterExports,recordExport,load,save,saveOrganization,bulkEdit,changeCategory,merge,parseShare,csv,csvTable,statuses,fold,tags,status,updatedAt,categories,loadCategories,saveCategories,categoryKey,filterProducts,editProduct,csvLabels,csvKey,defaultCsvSettings,validateCsvSettings,loadCsvSettings,saveCsvSettings};
 })();
 if (typeof module !== 'undefined') module.exports = SAE;

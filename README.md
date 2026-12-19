@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.7.0
+# SHEIN Affiliate Exporter — v1.8.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,7 +24,7 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.7.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.8.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
@@ -90,6 +90,16 @@ A integração com o Google foi adiada. Esta versão não inclui Apps Script, OA
 
 A coluna de link comissionado continua contendo somente a URL, independentemente do cabeçalho definido. A personalização não altera a captura, a coleção ou a classificação dos produtos. Para backup completo, restaure o padrão antes de exportar. Nenhuma integração com Google Sheets foi adicionada.
 
+## Histórico e controle de exportações (v1.8.0)
+
+- Acesse **Gerenciar produtos** e exporte os selecionados como antes. Cada download solicitado pela extensão é registrado com data/hora, nome sugerido do arquivo, IDs dos produtos e quantidade de colunas. O nome sugerido agora inclui o horário UTC para facilitar a identificação de arquivos do mesmo dia.
+- A coluna **Última exportação** mostra a data e o número de exportações registradas, ou sinaliza um produto atualizado após a última exportação (compara as datas de atualização e exportação; não compara o conteúdo dos CSVs).
+- O filtro **Exportação CSV** permite listar todos, sem exportação registrada, já exportados e atualizados após exportação. É combinável com os filtros anteriores e restaurado por **Limpar filtros**.
+- A tentativa de reexportar produtos já registrados exige confirmação. Isso não impede reexportações intencionais, incluindo produtos atualizados.
+- **Histórico CSV** exibe os últimos 100 registros e os IDs de cada lote. A contagem e última data por ID são mantidas mesmo quando registros antigos saem da lista. O histórico guarda metadados, não cópias dos CSVs.
+- **Limpar histórico e marcações** exige confirmação, elimina todos os registros locais e não altera arquivos baixados, produtos ou status de publicação.
+- Exportações anteriores à v1.8.0 não são conhecidas. A extensão não confirma a gravação no disco: se cancelar o download na interface do navegador, o registro pode permanecer. Se a gravação do histórico falhar depois do download solicitado, será mostrado um aviso. A exportação não implica publicação ou sincronização com o Google.
+
 ## Dados
 
 ID interno observado no atributo beatingHeart, nome, preço, desconto, comissão anunciada, extra, quantidade de avaliações (texto), imagem, estado do coração, origem e data da coleta. Link e texto promocional são incluídos quando obtidos pelo botão Ganhe ou fornecidos manualmente; categoria opcional.
@@ -98,7 +108,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.7.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.8.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -108,6 +118,8 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Testes do histórico: `node tests/export-history.test.cjs` e `node tests/dashboard-export-history.test.cjs`.
 
 Testes de perfis: `node tests/filter-profiles.test.cjs` e `node tests/filter-profiles-ui.test.cjs`.
 

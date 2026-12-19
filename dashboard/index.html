@@ -5,18 +5,18 @@
 <main class="organization">
 <h1>Produtos coletados</h1><p class="hint">Organize seus produtos para divulgação. Para adicionar links manualmente, clique em Ganhe na SHEIN e cole o conteúdo no produto correspondente.</p>
 <div class="stats"><div><b id="total">0</b><small>Produtos</small></div><div><b id="linked">0</b><small>Com link</small></div><div><b id="pending">0</b><small>Sem link</small></div></div>
-<div class="toolbar org-nav"><a class="button-link" href="../garimpo/index.html">Abrir garimpo</a><button id="open">Minhas escolhas ↗</button><button id="newCategory">Nova categoria</button><button id="manageCategories">Gerenciar categorias</button></div>
+<div class="toolbar org-nav"><a class="button-link" href="../garimpo/index.html">Abrir garimpo</a><button id="open">Minhas escolhas ↗</button><button id="newCategory">Nova categoria</button><button id="manageCategories">Gerenciar categorias</button><button id="exportHistoryOpen">Histórico CSV</button></div>
 <div class="org-filters">
 <label>Buscar<input id="search" placeholder="Nome, ID, categoria ou tag"></label>
 <label>Link<select id="filter"><option value="all">Todos os links</option><option value="pending">Sem link</option><option value="linked">Com link</option></select></label>
 <label>Categoria<select id="categoryFilter"><option value="all">Todas</option><option value="none">Sem categoria</option></select></label>
 <label>Status de publicação<select id="publicationFilter"><option value="all">Todos</option><option value="pending">Pendente</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></label>
-<label>Ordenar<select id="sort"><option value="recent">Coleta mais recente</option><option value="updated">Última atualização</option><option value="price">Menor preço</option><option value="commission">Maior comissão</option></select></label>
+<label>Exportação CSV<select id="exportFilter"><option value="all">Todas</option><option value="never">Sem exportação registrada</option><option value="exported">Já exportados</option><option value="changed">Atualizados após exportação</option></select></label><label>Ordenar<select id="sort"><option value="recent">Coleta mais recente</option><option value="updated">Última atualização</option><option value="price">Menor preço</option><option value="commission">Maior comissão</option></select></label>
 <button id="clearFilters" type="button">Limpar filtros</button>
 </div>
 <div class="toolbar org-actions"><span id="resultCount" class="hint"></span><button id="bulkOpen" type="button" disabled>Editar selecionados (0)</button><button id="configureCsv" type="button">Configurar CSV</button><button id="export" class="primary">Exportar selecionados (0)</button><button id="remove" class="danger">Excluir selecionados</button></div>
 <p id="feedback" role="status"></p>
-<div class="table-wrap"><table><thead><tr><th><input id="all" aria-label="Selecionar todos os resultados" type="checkbox"></th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Extra</th><th>Link de afiliado / edição</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualizado em</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto.</div></div>
+<div class="table-wrap"><table><thead><tr><th><input id="all" aria-label="Selecionar todos os resultados" type="checkbox"></th><th>Imagem</th><th>Produto</th><th>Preço</th><th>Desconto</th><th>Comissão</th><th>Extra</th><th>Link de afiliado / edição</th><th>Categoria</th><th>Tags</th><th>Status</th><th>Atualizado em</th><th>Última exportação</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">Nenhum produto.</div></div>
 </main>
 <dialog id="editor" class="org-dialog"><h2>Editar produto</h2><p id="productId" class="hint"></p>
 <form id="editForm">
@@ -52,6 +52,13 @@
 <form id="renameCategoryForm"><label for="renameCategoryName">Novo nome</label><input id="renameCategoryName" type="text" maxlength="100" required><div class="actions"><button id="deleteCategory" class="danger" type="button">Excluir categoria</button><button id="renameCategory" class="primary" type="submit">Renomear</button></div></form>
 <p id="manageError" role="alert"></p><div class="actions"><button id="manageClose" type="button">Fechar</button></div>
 </dialog>
+<dialog id="exportHistoryDialog" class="org-dialog export-history-dialog" aria-labelledby="exportHistoryTitle">
+<h2 id="exportHistoryTitle">Histórico de exportações CSV</h2>
+<p class="hint">Registros locais de downloads solicitados pela extensão, não confirmação de gravação no disco ou publicação. São exibidas as últimas 100 exportações; as marcações dos produtos anteriores permanecem.</p>
+<p id="exportHistorySummary" class="hint" role="status"></p>
+<div class="export-history-table"><table><thead><tr><th>Data e hora</th><th>Arquivo</th><th>Produtos</th><th>Colunas</th></tr></thead><tbody id="exportHistoryRows"></tbody></table></div>
+<p id="exportHistoryError" role="alert"></p>
+<div class="actions"><button id="exportHistoryClear" type="button" class="danger">Limpar histórico e marcações</button><button id="exportHistoryClose" type="button">Fechar</button></div></dialog>
 <dialog id="csvDialog" class="org-dialog csv-dialog" aria-labelledby="csvTitle">
 <h2 id="csvTitle">Configurar exportação CSV</h2>
 <p class="hint">Escolha as colunas, personalize os cabeçalhos e ajuste a ordem. A configuração será usada nas próximas exportações.</p>

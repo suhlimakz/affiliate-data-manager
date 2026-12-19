@@ -1,4 +1,4 @@
-# SHEIN Affiliate Exporter — v1.9.0
+# SHEIN Affiliate Exporter — v1.10.0
 
 Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produtos do painel de afiliados SHEIN. Não é uma extensão oficial da SHEIN.
 
@@ -24,7 +24,7 @@ Extensão experimental (Chrome Manifest V3), sem servidor, para organizar produt
 
 1. Exporte um CSV de backup na versão atual, com todas as colunas no formato padrão.
 2. Extraia o novo ZIP em uma pasta temporária. Copie **o conteúdo** da pasta interna `shein-affiliate-exporter` para a pasta original que já está carregada no Chrome. Aceite substituir os arquivos existentes.
-3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.9.0.
+3. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão. Confira a versão 1.10.0.
 4. Não desinstale nem renomeie a pasta física da instalação existente: mantenha o mesmo caminho para preservar a identidade e os dados locais. O nome exibido no Chrome será atualizado. As chaves internas de armazenamento anteriores são mantidas por compatibilidade. Para novas instalações, use a pasta shein-affiliate-exporter.
 
 ## Garimpo
@@ -111,6 +111,14 @@ A coluna de link comissionado continua contendo somente a URL, independentemente
 
 O backup não é criptografado: guarde-o em local seguro. Ele não inclui arquivos CSV já baixados, credenciais, cookies, IDs de abas, histórico temporário de capturas do garimpo ou estado dos lotes. Esses dados temporários não são modificados pela restauração, e não se deve retomar lotes antigos sem conferir os produtos. A extensão solicita o download, mas não consegue confirmar a gravação em disco. Não há envio externo nem novas permissões.
 
+## Dashboard da coleção (v1.10.0)
+
+- Abra **Dashboard** pelo popup ou pela tela **Gerenciar produtos**. Os indicadores usam somente a coleção local, não capturas temporárias do garimpo.
+- Combine busca, categoria, link, status de publicação e histórico de exportação; **Limpar filtros** volta à visão de toda a coleção.
+- Confira quantidade de produtos e links, soma das comissões base anunciadas e extras separadamente (uma venda hipotética por item com valor conhecido), e média simples das taxas de comissão base sobre preço. Campos ausentes não são zeros; os cartões mostram a quantidade de valores conhecidos.
+- Veja a distribuição de status e exportações, agrupamento por categoria e os dez produtos com maior comissão base conhecida. Os números refletem o recorte selecionado, inclusive os produtos arquivados quando não há filtro de publicação.
+- Os dados se atualizam quando a coleção, categorias ou histórico mudam. O dashboard não altera registros, não captura novas informações da SHEIN e não informa vendas, cliques ou ganhos realizados. Não há novas permissões nem integração Google.
+
 ## Dados
 
 ID interno observado no atributo beatingHeart, nome, preço, desconto, comissão anunciada, extra, quantidade de avaliações (texto), imagem, estado do coração, origem e data da coleta. Link e texto promocional são incluídos quando obtidos pelo botão Ganhe ou fornecidos manualmente; categoria opcional.
@@ -119,7 +127,7 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 
 ## Segurança e limitações
 
-- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.9.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
+- Usa permissões activeTab, scripting e storage. Não solicita cookies ou senhas. A v1.10.0 não acrescenta novas permissões. A leitura da área de transferência ocorre apenas no modo alternativo durante o salvamento solicitado.
 - Não faz login, não rola automaticamente, não clica em corações; aciona Ganhe durante o salvamento solicitado, não contorna controles de acesso.
 - Os dados ficam no armazenamento local da extensão; desinstalar a extensão pode apagá-los. Exporte backups.
 - O link deve ser conferido com o produto escolhido; o formato onelink não permite validar o destino apenas pelo texto.
@@ -129,6 +137,8 @@ A coluna `affiliate_url` contém somente a URL comissionada; `promotional_text` 
 ## Testes
 
 `node tests/test.cjs` (requer apenas Node.js). O teste usa objetos que simulam os seletores do DOM baseados nas amostras recebidas e não acessa a conta SHEIN. Não substitui um teste em navegador real.
+
+Testes do dashboard: `node tests/analytics.test.cjs` e `node tests/analytics-ui.test.cjs`.
 
 Testes de backup: `node tests/backup.test.cjs` e `node tests/backup-ui.test.cjs`.
 

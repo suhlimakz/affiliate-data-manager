@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SHEIN Affiliate Exporter | Dashboard</title><link rel="stylesheet" href="../src/style.css"><link rel="stylesheet" href="analytics.css"></head>
+<body class="analytics">
+<header><div class="logo">SAE</div><div><strong>SHEIN Affiliate Exporter</strong><small>Dashboard</small></div><nav><a href="../dashboard/index.html">Meus produtos</a><a href="../garimpo/index.html">Garimpo</a></nav></header>
+<main>
+<div class="analytics-heading"><div><h1>Desempenho da coleção</h1><p class="hint">Produtos salvos localmente. As comissões são estimativas anunciadas pela SHEIN, não ganhos realizados.</p></div><button id="refresh">Atualizar dados</button></div>
+<p id="feedback" role="status">Carregando dados locais...</p>
+<div id="content" hidden>
+<div class="analytics-filters">
+<label>Buscar<input id="query" type="search" placeholder="Nome, ID, categoria ou tag"></label>
+<label>Categoria<select id="category"><option value="all">Todas</option><option value="none">Sem categoria</option></select></label>
+<label>Link<select id="link"><option value="all">Todos</option><option value="linked">Com link</option><option value="pending">Sem link</option></select></label>
+<label>Publicação<select id="publication"><option value="all">Todos</option><option value="pending">Pendente</option><option value="published">Publicado</option><option value="archived">Arquivado</option></select></label>
+<label>Exportação CSV<select id="exportMode"><option value="all">Todas</option><option value="never">Sem registro</option><option value="exported">Já exportados</option><option value="changed">Atualizados após exportação</option></select></label>
+<button id="clear" type="button">Limpar filtros</button>
+</div>
+<p id="scope" class="hint" role="status"></p>
+<div class="metric-grid">
+<article><small>Produtos</small><strong id="total">—</strong><p id="totalDetail"></p></article>
+<article><small>Com link comissionado</small><strong id="linked">—</strong><p id="coverage"></p></article>
+<article><small>Comissão base estimada</small><strong id="commission">—</strong><p id="commissionDetail"></p></article>
+<article><small>Comissão extra anunciada</small><strong id="extra">—</strong><p id="extraDetail"></p></article>
+<article><small>Taxa média estimada</small><strong id="rate">—</strong><p id="rateDetail"></p></article>
+</div>
+<p class="hint">Totais de comissão simulam uma venda por produto com valor conhecido, sem considerar condições do programa. A comissão extra é mostrada separadamente, sem pressupor que seja acumulável. A taxa é a média simples de comissão base ÷ preço.</p>
+<div class="analytics-grid">
+<section class="panel"><h2>Status de publicação</h2><div id="statuses"></div><p class="hint">Classificação manual, sem confirmação de publicação externa.</p></section>
+<section class="panel"><h2>Controle de exportação CSV</h2><div id="exports"></div><p class="hint">Registros locais de downloads solicitados; não confirmam gravação ou publicação.</p></section>
+</div>
+<section class="panel"><h2>Por categoria</h2><div class="analytics-table"><table><thead><tr><th>Categoria</th><th>Produtos</th><th>Distribuição</th><th>Comissão base estimada</th><th>Valores conhecidos</th></tr></thead><tbody id="categories"></tbody></table></div><p id="categoriesEmpty" class="hint" hidden>Nenhuma categoria com produtos no recorte.</p></section>
+<section class="panel"><h2>Top 10 por comissão base</h2><div class="analytics-table"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Comissão base</th><th>Taxa estimada</th><th>Link</th></tr></thead><tbody id="ranking"></tbody></table></div><p id="rankingEmpty" class="hint" hidden>Nenhum produto com comissão base conhecida no recorte.</p></section>
+</div>
+</main><footer>Dados locais · v1.10.0</footer><script src="../src/core.js"></script><script src="../src/analytics.js"></script><script src="analytics.js"></script></body></html>

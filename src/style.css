@@ -89,3 +89,5 @@
 .export-history-table td p{max-width:240px;max-height:160px;overflow:auto;font-size:12px}
 .export-history-table summary{cursor:pointer;font-size:12px;color:var(--green)}
 #exportHistoryError{font-size:13px;color:#a22b2b}
+
+.popup-dashboard{display:block;text-align:center;margin-top:8px}

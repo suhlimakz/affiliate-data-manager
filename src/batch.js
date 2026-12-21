@@ -9,9 +9,9 @@ const Batch=(()=>{
  const set=(job,id,status,error='')=>({...job,items:job.items.map(p=>p.id===id?{...p,status,error}:p)});
  const counts=job=>{const c={total:job?.items.length||0,success:0,failed:0,pending:0,processing:0};for(const p of job?.items||[])if(p.status in c)c[p.status]++;return c;};
  const badge=job=>{
-  if(job?.status!=='running')return {text:'',title:'SHEIN Affiliate Exporter',color:'#193c31'};
+  if(job?.status!=='running')return {text:'',title:'Affiliate Data Manager',color:'#193c31'};
   const c=counts(job), remaining=c.pending+c.processing, waiting=!!job.waitingFor;
-  return {text:remaining>999?'999+':String(remaining),title:'SHEIN Affiliate Exporter · '+(c.success+c.failed)+'/'+c.total+' processados'+(waiting?(job.mode==='network'?' · Pausado: mude para outra aba':' · Pausado: volte à aba SHEIN'):' · Processando'),color:waiting?'#b56b16':'#193c31'};
+  return {text:remaining>999?'999+':String(remaining),title:'Affiliate Data Manager · '+(c.success+c.failed)+'/'+c.total+' processados'+(waiting?(job.mode==='network'?' · Pausado: mude para outra aba':' · Pausado: volte à aba SHEIN'):' · Processando'),color:waiting?'#b56b16':'#193c31'};
  };
  const retryIds=job=>(job?.items||[]).filter(p=>p.status!=='success').map(p=>p.id);
  async function run(job,handlers){

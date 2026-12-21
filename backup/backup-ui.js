@@ -29,7 +29,7 @@ function hint(){
  $('modeHint').textContent=descriptions[$('restoreMode').value]||'';
 }
 function download(backup,safety=false){
- const at=backup.createdAt.replace(/[:.]/g,'-'),filename='shein-affiliate-exporter-'+(safety?'seguranca-':'backup-')+at+'.json';
+ const at=backup.createdAt.replace(/[:.]/g,'-'),filename='affiliate-data-manager-'+(safety?'seguranca-':'backup-')+at+'.json';
  const blob=new Blob([JSON.stringify(backup)],{type:'application/json;charset=utf-8'});
  if(blob.size>Backup.maxBytes)throw new Error('Backup excede o tamanho máximo suportado.');
  const url=URL.createObjectURL(blob);

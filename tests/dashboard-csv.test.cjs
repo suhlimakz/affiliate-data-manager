@@ -44,7 +44,7 @@ const check=key=>{const c=row(key).children[0].children[0];c.checked=true;c.onch
  assert.deepEqual(previewHeaders(),['price','name','Link']);assert.deepEqual(previewRows(),[['49,9','Body',link]]);
  get('csvHeader').checked=false;get('csvHeader').onchange();assert.deepEqual(previewHeaders(),['Coluna 1','Coluna 2','Coluna 3']);assert.deepEqual(previewRows(),[['49,9','Body',link]]);get('csvHeader').checked=true;get('csvHeader').onchange();
  await get('csvSave').onclick();assert.equal(get('csvDialog').open,false);assert.equal(storage[SAE.csvKey].columns.filter(c=>c.enabled).length,3);
- await get('export').onclick();assert.equal(await downloaded.text(),'price,name,Link\r\n"49,9","Body","'+link+'"');assert.match(downloadName,/shein-affiliate-exporter-.*\.csv$/);
+ await get('export').onclick();assert.equal(await downloaded.text(),'price,name,Link\r\n"49,9","Body","'+link+'"');assert.match(downloadName,/affiliate-data-manager-.*\.csv$/);
  await get('configureCsv').onclick();assert.equal(get('csvDelimiter').value,',');assert.equal(row('affiliate_url').children[1].value,'Link');get('csvReset').onclick();assert.equal(get('csvColumns').children.filter(r=>r.children[0].children[0].checked).length,18);get('csvCancel').onclick();
  await get('configureCsv').onclick();assert.equal(get('csvDelimiter').value,',');get('csvReset').onclick();await get('csvSave').onclick();
  assert.deepEqual(storage[SAE.csvKey],SAE.defaultCsvSettings());

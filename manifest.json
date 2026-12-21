@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "SHEIN Affiliate Exporter",
+  "name": "Affiliate Data Manager",
   "version": "1.11.0",
-  "description": "Organize produtos do painel de afiliados SHEIN e seus links de divulgação.",
+  "description": "Extract, organize, and analyze SHEIN affiliate product data, prices, commissions, and referral links.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -11,10 +11,19 @@
   ],
   "action": {
     "default_popup": "popup/index.html",
-    "default_title": "SHEIN Affiliate Exporter"
+    "default_title": "Affiliate Data Manager",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
   },
   "icons": {
-    "128": "icon.png"
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
   "host_permissions": [
     "https://m.shein.com/*"

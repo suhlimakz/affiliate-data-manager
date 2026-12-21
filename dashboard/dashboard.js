@@ -137,7 +137,7 @@ $('export').onclick=async()=>{
    const repeated=list.filter(p=>index.has(String(p.id))).length;
    if(repeated&&!confirm(repeated+' de '+list.length+' produtos já têm exportação registrada. Deseja exportar novamente?'))return;
    const settings=await SAE.loadCsvSettings(),columns=settings.columns.filter(c=>c.enabled).length;
-   const at=new Date().toISOString(),filename='shein-affiliate-exporter-'+at.replace(/[:.]/g,'-')+'.csv';
+   const at=new Date().toISOString(),filename='affiliate-data-manager-'+at.replace(/[:.]/g,'-')+'.csv';
    const state=SAE.recordExport(latest,list,filename,columns,at);
    const url=URL.createObjectURL(new Blob([SAE.csv(list,settings)],{type:'text/csv;charset=utf-8'}));
    try{const a=document.createElement('a');a.href=url;a.download=filename;a.click();requested=true;}

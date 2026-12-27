@@ -18,6 +18,15 @@ Affiliate Data Manager brings these activities into a single local workflow. It 
 
 This project demonstrates practical data engineering principles in a browser-based environment: extraction, data transformation, record identity, incremental updates, data quality, state management, reproducible exports, and automated testing.
 
+## Portfolio Highlights
+
+- Data extraction and transformation
+- Incremental data processing
+- Data validation and deduplication
+- Local data persistence and recovery
+- Analytics and configurable data exports
+- Automated testing and continuous integration
+
 ## Features
 
 | Area | Capabilities |

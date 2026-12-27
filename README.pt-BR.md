@@ -18,6 +18,15 @@ O Affiliate Data Manager reúne essas tarefas em um fluxo de trabalho local. Ele
 
 O projeto demonstra princípios práticos de Engenharia de Dados em um ambiente de extensão de navegador: extração, transformação, identificação de registros, atualização incremental, qualidade de dados, gerenciamento de estado, exportações reproduzíveis e testes automatizados.
 
+## Destaques do Portfólio
+
+- Extração e transformação de dados.
+- Processamento incremental de dados.
+- Validação e deduplicação de registros.
+- Persistência local e recuperação de dados.
+- Análise de dados e exportações configuráveis.
+- Testes automatizados e integração contínua (CI).
+
 ## Funcionalidades
 
 | Área | Recursos |

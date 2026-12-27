@@ -89,6 +89,28 @@ The product collection includes the observed product ID, name, price, discount, 
 
 No separate application server, external database, or Google Sheets integration is included in the current implementation.
 
+## Screenshots
+
+All screenshots use fictional demonstration data.
+
+### Analytics Dashboard
+
+![Analytics Dashboard](docs/screenshots/analytics-dashboard.png)
+
+### Product Management
+
+![Product Management](docs/screenshots/product-management.png)
+
+### Price and Commission History
+
+![Price and Commission History](docs/screenshots/price-commission-history.png)
+
+### Additional Screenshots
+
+- [CSV Export](docs/screenshots/csv-export.png)
+- [Export History](docs/screenshots/export-history.png)
+- [Backup and Restore](docs/screenshots/backup-restore.png)
+
 ## Installation
 
 1. Clone or download this repository and extract it to a permanent directory.

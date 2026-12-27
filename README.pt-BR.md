@@ -89,6 +89,28 @@ A coleção contém o ID observado do produto, nome, preço, desconto, comissão
 
 Não há servidor de aplicação separado, banco de dados externo nem integração Google Sheets na implementação atual.
 
+## Screenshots
+
+Todas as capturas utilizam dados fictícios para demonstração.
+
+### Dashboard Analítico
+
+![Dashboard Analítico](docs/screenshots/analytics-dashboard.png)
+
+### Gerenciamento de Produtos
+
+![Gerenciamento de Produtos](docs/screenshots/product-management.png)
+
+### Histórico de Variações
+
+![Histórico de Variações](docs/screenshots/price-commission-history.png)
+
+### Capturas Complementares
+
+- [Exportação CSV](docs/screenshots/csv-export.png)
+- [Histórico de exportações](docs/screenshots/export-history.png)
+- [Backup e restauração](docs/screenshots/backup-restore.png)
+
 ## Instalação
 
 1. Clone ou baixe este repositório e extraia-o em uma pasta permanente.

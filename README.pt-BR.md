@@ -1,4 +1,6 @@
 # Affiliate Data Manager
+[![Continuous Integration](https://github.com/suhlimakz/affiliate-data-manager/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/suhlimakz/affiliate-data-manager/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/suhlimakz/affiliate-data-manager)](https://github.com/suhlimakz/affiliate-data-manager/releases/latest)
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md)
 

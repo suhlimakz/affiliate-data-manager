@@ -66,6 +66,8 @@ A coleção contém o ID observado do produto, nome, preço, desconto, comissão
 
 ## Arquitetura técnica
 
+[Consulte a arquitetura técnica detalhada](docs/architecture.pt-BR.md)
+
 | Componente | Responsabilidade |
 | --- | --- |
 | `manifest.json` / `background.js` | Configuração Manifest V3 e service worker em segundo plano. |

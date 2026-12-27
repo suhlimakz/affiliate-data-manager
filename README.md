@@ -66,6 +66,8 @@ The product collection includes the observed product ID, name, price, discount, 
 
 ## Technical architecture
 
+[Read the detailed technical architecture](docs/architecture.md)
+
 | Component | Responsibility |
 | --- | --- |
 | `manifest.json` / `background.js` | Manifest V3 configuration and background service worker. |

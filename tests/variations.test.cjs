@@ -31,7 +31,7 @@ let many=edited;
 for(let i=0;i<40;i++)many=S.refreshValues([many],[{id:'1',price:100+i}],last).products[0];
 assert.equal(many.value_history.length,30);
 const doc=B.create({mm_products_v1:[edited]},last),parsed=B.parse(JSON.stringify(doc));
-assert.equal(doc.version,'1.11.0');assert.deepEqual(parsed.data.mm_products_v1[0].value_history,edited.value_history);
+assert.equal(doc.version,'1.12.0');assert.deepEqual(parsed.data.mm_products_v1[0].value_history,edited.value_history);
 assert.equal(B.plan({mm_products_v1:[edited]},parsed.data,'merge').mm_products_v1[0].value_history.length,2);
 const merged=B.plan({mm_products_v1:[p]},parsed.data,'merge').mm_products_v1[0];assert.equal(merged.price,80);assert.equal(merged.value_history.length,2);
 const bad=structuredClone(doc);bad.data.mm_products_v1[0].value_history[0].changes.price.before=-1;

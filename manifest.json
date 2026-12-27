@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Affiliate Data Manager",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Extract, organize, and analyze SHEIN affiliate product data, prices, commissions, and referral links.",
   "permissions": [
     "activeTab",

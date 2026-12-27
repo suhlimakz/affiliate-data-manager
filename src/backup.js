@@ -81,7 +81,7 @@ const Backup=(()=>{
   return data({[productKey]:raw[productKey]??[],[S.categoryKey]:raw[S.categoryKey]??[],[S.csvKey]:raw[S.csvKey]??S.defaultCsvSettings(),[S.exportHistoryKey]:raw[S.exportHistoryKey]??S.emptyExportHistory(),[F.key]:raw[F.key]??[],[targetKey]:raw[targetKey]??50,[stayKey]:raw[stayKey]??false});
  }
  function create(raw,at=new Date().toISOString()){
-  return {format,schema,version:'1.11.0',createdAt:at,data:fromStorage(raw)};
+  return {format,schema,version:'1.12.0',createdAt:at,data:fromStorage(raw)};
  }
  function parse(text){
   valid(typeof text==='string'&&new TextEncoder().encode(text).length<=maxBytes,'Arquivo de backup muito grande.');

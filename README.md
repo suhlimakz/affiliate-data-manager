@@ -188,6 +188,11 @@ Potential next improvements, not part of the current implementation:
 - Evaluate Google Sheets integration and additional affiliate platforms.
 - Evaluate Chrome Web Store publication after compatibility and policy review.
 
-## License
+## Copyright and License
 
-License selection is pending. No open-source license has been declared for this portfolio preparation version.
+Copyright © 2026 Suélen Lima. All rights reserved.
+
+This repository is publicly available for portfolio review.
+No open-source license is granted.
+
+See [COPYRIGHT.md](COPYRIGHT.md) for details.

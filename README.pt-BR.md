@@ -188,6 +188,11 @@ Possíveis melhorias futuras, que não fazem parte da implementação atual:
 - Avaliação de integração com Google Sheets e de outras plataformas de afiliados.
 - Avaliação da publicação na Chrome Web Store após revisão de compatibilidade e políticas.
 
-## Licença
+## Direitos autorais e licença
 
-A escolha da licença está pendente. Nenhuma licença de código aberto foi declarada nesta versão de preparação para o portfólio.
+Copyright © 2026 Suélen Lima. Todos os direitos reservados.
+
+Este repositório está disponível publicamente para avaliação
+de portfólio. Nenhuma licença de código aberto é concedida.
+
+Consulte [COPYRIGHT.md](COPYRIGHT.md) para mais detalhes.
